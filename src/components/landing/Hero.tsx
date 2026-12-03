@@ -1,8 +1,6 @@
-// En-tête et héros de la page publique, d'après la maquette validée :
-// texte à gauche, carte de prévision à droite, entourée de notifications.
+// En-tête et héros de la page publique : une seule colonne, centrée.
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Gauge } from "@/components/Gauge";
 import { Icon } from "@/components/icons";
 import { Logo } from "@/components/Layout";
 import { InstallAppButton } from "@/components/InstallAppButton";
@@ -73,7 +71,7 @@ export function LandingHeader({ nav }: { nav: NavItem[] }) {
         className={
           mobile
             ? `rounded-xl px-3 py-3 font-semibold transition active:scale-[0.98] ${on ? "bg-brand-50 text-brand-700" : "text-stone-700"}`
-            : `relative py-2 text-[15px] font-medium transition active:scale-95 ${on ? "text-brand-700" : "text-stone-600 hover:text-stone-900"}`
+            : `relative py-2 text-[15px] font-medium transition ${on ? "text-brand-700" : "text-stone-600 hover:text-stone-900"}`
         }
       >
         {n.label}
@@ -88,20 +86,17 @@ export function LandingHeader({ nav }: { nav: NavItem[] }) {
   };
 
   return (
-    <header className={`sticky top-0 z-40 transition-colors ${scrolled ? "border-b border-brand-100/70 bg-white/80 backdrop-blur-xl" : "bg-transparent"}`}>
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3.5">
-        <Link to={R.accueilPublic} className="flex items-center gap-2.5 font-extrabold transition active:scale-95" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
-          <Logo className="h-11 w-11" />
-          <span className="text-2xl tracking-tight">Prévi<span className="text-brand-600">Énergie</span></span>
+    <header className={`sticky top-0 z-40 transition-colors ${scrolled ? "border-b border-stone-200/80 bg-[#fffaf5]/90 backdrop-blur" : "bg-transparent"}`}>
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
+        <Link to={R.accueilPublic} className="flex items-center gap-2.5 font-extrabold" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+          <Logo className="h-10 w-10" />
+          <span className="text-xl tracking-tight sm:text-2xl">Prévi<span className="text-brand-600">Énergie</span></span>
         </Link>
-        <nav className="hidden items-center gap-10 md:flex" aria-label="Sections">{nav.map((n) => link(n))}</nav>
-        <div className="hidden items-center gap-3 md:flex">
-          <Link to={R.connexion} className="rounded-full px-4 py-2 text-[15px] font-semibold text-stone-800 transition hover:bg-white active:scale-95">Se connecter</Link>
-          <Link
-            to={R.connexion}
-            className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-5 py-2.5 text-[15px] font-semibold text-white shadow-lg shadow-brand-600/30 transition hover:bg-brand-700 active:scale-95"
-          >
-            Commencer gratuitement <Icon name="arrowRight" className="h-4 w-4" />
+        <nav className="hidden items-center gap-8 md:flex" aria-label="Sections">{nav.map((n) => link(n))}</nav>
+        <div className="hidden items-center gap-2 md:flex">
+          <Link to={R.connexion} className="rounded-full px-4 py-2 text-[15px] font-semibold text-stone-800 transition hover:bg-white">Se connecter</Link>
+          <Link to={R.connexion} className="rounded-full bg-stone-900 px-5 py-2.5 text-[15px] font-semibold text-white transition hover:bg-stone-800">
+            Créer un compte
           </Link>
         </div>
         <button className="rounded-xl p-2 transition active:scale-90 md:hidden" onClick={() => setMenu((m) => !m)} aria-label="Menu" aria-expanded={menu}>
@@ -109,11 +104,11 @@ export function LandingHeader({ nav }: { nav: NavItem[] }) {
         </button>
       </div>
       {menu && (
-        <div className="animate-fade-up border-t border-brand-100 bg-white px-5 py-4 md:hidden">
+        <div className="animate-fade-up border-t border-stone-200 bg-white px-5 py-4 md:hidden">
           <nav className="flex flex-col gap-1" aria-label="Sections">{nav.map((n) => link(n, true))}</nav>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Link to={R.connexion} className="rounded-xl py-3 text-center font-semibold ring-1 ring-stone-200 active:scale-[0.98]">Se connecter</Link>
-            <Link to={R.connexion} className="rounded-xl bg-brand-600 py-3 text-center font-semibold text-white active:scale-[0.98]">Commencer</Link>
+            <Link to={R.connexion} className="rounded-xl bg-stone-900 py-3 text-center font-semibold text-white active:scale-[0.98]">Créer un compte</Link>
           </div>
         </div>
       )}
@@ -121,166 +116,44 @@ export function LandingHeader({ nav }: { nav: NavItem[] }) {
   );
 }
 
-/** Petits traits d'éclat, comme un dessin à la main. */
-function Spark({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 40 40" className={className} fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" aria-hidden>
-      <path d="M8 6l7 9M4 22h11M20 3l1 10" />
-    </svg>
-  );
-}
-
-/** Aperçu de l'app : la carte de prévision, posée seule et légèrement inclinée. */
-function ForecastCard() {
-  return (
-    <div className="relative w-[19rem] rotate-[-2deg] sm:w-[22rem]">
-      <div className="rounded-[2rem] bg-white/90 p-4 shadow-[0_40px_80px_-24px_rgba(124,45,18,0.45)] ring-1 ring-white backdrop-blur">
-        <div className="bg-hero rounded-[1.6rem] p-5 text-white shadow-lg shadow-brand-700/30">
-          <div className="flex items-center justify-between text-sm">
-            <span className="font-semibold">Maison</span>
-            <span className="rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-medium">Pense à recharger</span>
-          </div>
-          <div className="mt-2">
-            <Gauge days={4.2} level="amber" label="Exemple : 4 jours restants" onColor size="sm" max={9} />
-          </div>
-          <p className="mt-2 text-center text-xs text-white/80">Coupure probable</p>
-          <p className="text-center font-bold">vendredi vers 20 h</p>
-        </div>
-        <div className="mt-3 grid grid-cols-3 gap-2.5">
-          {[
-            ["Moyenne", "5,0 kWh/j"],
-            ["Coût / jour", "550 F"],
-            ["Crédit", "21 kWh"],
-          ].map(([l, v]) => (
-            <div key={l} className="rounded-2xl bg-[#fbf7f3] p-3 ring-1 ring-stone-200/70">
-              <p className="text-[11px] text-stone-500">{l}</p>
-              <p className="text-sm font-extrabold">{v}</p>
-            </div>
-          ))}
-        </div>
-        <div className="mt-3 flex items-end gap-1.5 rounded-2xl bg-[#fbf7f3] px-3 pt-3 pb-2 ring-1 ring-stone-200/70" aria-hidden>
-          {[52, 64, 48, 70, 58, 76, 60, 44, 66, 72, 54, 62, 80, 68].map((h, i) => (
-            <span key={i} className={`flex-1 rounded-t-md ${i === 13 ? "bg-brand-600" : "bg-brand-300/70"}`} style={{ height: `${h * 0.55}px` }} />
-          ))}
-        </div>
-        <p className="mt-1.5 text-center text-[11px] text-stone-500">Consommation des 14 derniers jours</p>
-      </div>
-    </div>
-  );
-}
-
 export function Hero({ onHowItWorks }: { onHowItWorks: () => void }) {
   return (
-    <section className="relative overflow-hidden">
-      {/* Fond : halo pêche derrière la carte */}
-      <div className="pointer-events-none absolute -top-40 right-[-10%] h-[44rem] w-[44rem] rounded-full bg-[radial-gradient(circle,rgba(251,146,60,0.35),rgba(253,186,116,0.15)_45%,transparent_70%)]" aria-hidden />
-      <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-5 pt-10 pb-20 lg:grid-cols-[1.15fr_0.85fr] lg:pt-16 lg:pb-28">
-        {/* Texte */}
-        <div className="animate-fade-up relative lg:pl-10">
-          <Spark className="absolute -top-2 -left-1 hidden h-12 w-12 -rotate-12 text-brand-500 lg:block" />
-          <span className="inline-flex items-center gap-2 rounded-full bg-brand-100/70 px-3.5 py-1.5 text-sm font-medium text-brand-800">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" /> Pour les abonnés CIE, prépayé et postpayé
-          </span>
-          <h1 className="mt-6 text-[2.75rem] leading-[1.02] font-extrabold tracking-tight text-stone-900 sm:text-6xl xl:text-[4.25rem]">
-            Plus jamais de
-            <br />
-            <span className="text-brand-600 sm:whitespace-nowrap">coupure surprise</span>.
-          </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-stone-600 sm:text-xl">
-            Un relevé de ton compteur en 10 secondes, et PréviÉnergie te dit combien de jours de courant il te reste. Tu es prévenu à 18 h, quand tu peux encore recharger.
-          </p>
-          <div className="mt-9 flex flex-col gap-4 sm:flex-row">
-            <Link
-              to={R.connexion}
-              className="inline-flex items-center justify-center gap-2.5 rounded-2xl bg-brand-600 px-7 py-4 text-lg font-bold whitespace-nowrap text-white shadow-xl shadow-brand-600/30 transition hover:-translate-y-0.5 hover:bg-brand-700 active:translate-y-0 active:scale-[0.98]"
-            >
-              Commencer gratuitement <Icon name="arrowRight" className="h-5 w-5" />
-            </Link>
-            <button
-              onClick={onHowItWorks}
-              className="inline-flex items-center justify-center gap-2.5 rounded-2xl bg-white px-7 py-4 text-lg font-bold whitespace-nowrap text-stone-800 shadow-lg shadow-stone-900/5 ring-1 ring-stone-200 transition hover:ring-brand-300 active:scale-[0.98]"
-            >
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden><path d="M7 4.5v15l12-7.5z" /></svg>
-              Voir comment ça marche
-            </button>
-          </div>
-          <ul className="mt-8 flex flex-wrap gap-x-7 gap-y-3 text-[15px] text-stone-600">
-            {["14 jours gratuits", "Sans engagement"].map((t) => (
-              <li key={t} className="flex items-center gap-2">
-                <span className="grid h-5 w-5 place-items-center rounded-full bg-brand-400 text-white"><Icon name="check" className="h-3 w-3" strokeWidth={3} /></span>
-                {t}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-8"><InstallAppButton variant="link" /></div>
-        </div>
-
-        {/* Visuel */}
-        <div className="animate-fade-up relative mx-auto flex justify-center lg:justify-self-center" style={{ animationDelay: "120ms" }}>
-          {/* Halo et anneau lumineux autour de la carte */}
-          <div className="pointer-events-none absolute top-1/2 left-1/2 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(249,115,22,0.35),transparent_62%)] blur-2xl" aria-hidden />
-          <svg viewBox="0 0 600 600" className="pointer-events-none absolute top-1/2 left-1/2 h-[36rem] w-[36rem] -translate-x-1/2 -translate-y-1/2" aria-hidden>
-            <defs>
-              <linearGradient id="anneau" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#fb923c" stopOpacity="0" />
-                <stop offset="0.45" stopColor="#fdba74" stopOpacity="0.95" />
-                <stop offset="1" stopColor="#ea580c" stopOpacity="0" />
-              </linearGradient>
-              <filter id="lueur" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="3" result="b" />
-                <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
-              </filter>
-            </defs>
-            <g filter="url(#lueur)" fill="none" strokeLinecap="round">
-              <path d="M95 410 C 60 300, 160 170, 330 150" stroke="url(#anneau)" strokeWidth="4" />
-              <path d="M140 470 C 300 560, 520 470, 530 300" stroke="url(#anneau)" strokeWidth="3" />
-            </g>
-          </svg>
-
-          <div className="relative">
-            <ForecastCard />
-
-            {/* Notification d'alerte */}
-            <div className="animate-float absolute -top-10 -left-28 hidden w-64 rounded-2xl bg-white p-3.5 shadow-2xl shadow-stone-900/10 ring-1 ring-stone-200/70 sm:block">
-              <div className="flex items-start gap-3">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-600 text-white"><Icon name="bolt" className="h-4 w-4" /></span>
-                <div className="min-w-0">
-                  <p className="flex justify-between gap-2 text-sm font-bold">PréviÉnergie <span className="text-xs font-medium text-stone-400">16:00</span></p>
-                  <p className="text-[13px] leading-snug text-stone-600">Plus que 2 jours de courant sur « Maison ». Recharge avant jeudi.</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Recharge enregistrée */}
-            <div className="animate-float-slow absolute -right-28 bottom-[4.5rem] hidden w-72 rounded-2xl bg-white p-3.5 shadow-2xl shadow-stone-900/10 ring-1 ring-stone-200/70 sm:block">
-              <div className="flex items-center gap-3">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-emerald-500 text-white"><Icon name="check" className="h-4 w-4" strokeWidth={3} /></span>
-                <div className="min-w-0 flex-1">
-                  <p className="flex justify-between gap-2 text-sm font-bold">Recharge enregistrée <span className="text-xs font-medium text-stone-400">12:45</span></p>
-                  <p className="text-[13px] text-stone-600">+36 kWh · Wave · 4 000 FCFA</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Tuiles d'icônes */}
-            <span className="animate-float-slow absolute top-[42%] -right-16 hidden h-14 w-14 place-items-center rounded-2xl bg-white text-brand-600 shadow-xl shadow-stone-900/10 ring-1 ring-stone-200/70 sm:grid">
-              <Icon name="bolt" className="h-7 w-7" />
-            </span>
-            <span className="animate-float absolute bottom-16 -left-16 hidden h-14 w-14 place-items-center rounded-2xl bg-white text-brand-600 shadow-xl shadow-stone-900/10 ring-1 ring-stone-200/70 sm:grid">
-              <svg viewBox="0 0 24 24" className="h-7 w-7" fill="currentColor" aria-hidden><rect x="4" y="11" width="4" height="9" rx="1.5" /><rect x="10" y="6" width="4" height="14" rx="1.5" /><rect x="16" y="13" width="4" height="7" rx="1.5" /></svg>
-            </span>
-
-            {/* Annotation manuscrite */}
-            <div className="absolute -top-16 -right-12 hidden rotate-[-10deg] text-brand-600 xl:block" style={{ fontFamily: "Caveat, cursive" }}>
-              <Spark className="absolute -top-6 -left-8 h-8 w-8 rotate-12 text-brand-500" />
-              <p className="text-[2rem] leading-[0.95] font-bold">Ton énergie,<br />&nbsp;&nbsp;sous contrôle !</p>
-              <svg viewBox="0 0 160 30" className="mt-1 ml-6 h-6 w-36" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden>
-                <path d="M4 22 C 50 8, 100 6, 156 14" />
-              </svg>
-            </div>
-          </div>
-        </div>
+    <section className="mx-auto max-w-3xl px-5 pt-14 pb-16 text-center sm:pt-20 sm:pb-20">
+      <p className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-sm font-medium text-stone-700 ring-1 ring-stone-200">
+        <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden /> Pour les abonnés CIE, prépayé et postpayé
+      </p>
+      <h1 className="mt-7 text-[2.6rem] leading-[1.05] font-extrabold tracking-tight text-stone-900 sm:text-6xl">
+        Plus jamais de
+        <br />
+        <span className="text-brand-600">coupure surprise.</span>
+      </h1>
+      <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-stone-600 sm:text-xl">
+        Tu prends ton compteur en photo, PréviÉnergie compte les jours de courant qu'il te reste.
+        Tu reçois un message à 18 h, à l'heure où tu peux encore aller recharger.
+      </p>
+      <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <Link
+          to={R.connexion}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-7 py-3.5 text-lg font-bold text-white transition hover:bg-brand-700 active:scale-[0.98] sm:w-auto"
+        >
+          Commencer gratuitement <Icon name="arrowRight" className="h-5 w-5" />
+        </Link>
+        <button
+          onClick={onHowItWorks}
+          className="inline-flex w-full items-center justify-center rounded-xl bg-white px-7 py-3.5 text-lg font-bold text-stone-800 ring-1 ring-stone-300 transition hover:ring-stone-400 active:scale-[0.98] sm:w-auto"
+        >
+          Voir comment ça marche
+        </button>
       </div>
+      <ul className="mt-7 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[15px] text-stone-600">
+        {["14 jours gratuits", "Sans engagement"].map((t) => (
+          <li key={t} className="flex items-center gap-2">
+            <Icon name="check" className="h-4 w-4 text-emerald-600" strokeWidth={3} />
+            {t}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-6 flex justify-center"><InstallAppButton variant="link" /></div>
     </section>
   );
 }
