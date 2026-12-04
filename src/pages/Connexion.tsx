@@ -6,6 +6,7 @@
 import { isValidPhone, normalizePhone, PASSWORD_MIN } from "@shared/validation.ts";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { Navigate, useSearchParams } from "react-router-dom";
+import { Icon, type IconName } from "@/components/icons";
 import { BareLayout } from "@/components/Layout";
 import { Button, Field, Input, Notice } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
@@ -162,15 +163,16 @@ export default function Connexion() {
 
   const tabs = (
     <div className="mt-8 grid grid-cols-2 gap-1 rounded-2xl bg-stone-100 p-1" role="tablist">
-      {([["connexion", "Se connecter"], ["inscription", "Créer un compte"]] as [Step, string][]).map(([s, label]) => (
+      {([["connexion", "Se connecter", "login"], ["inscription", "Créer un compte", "userPlus"]] as [Step, string, IconName][]).map(([s, label, icon]) => (
         <button
           key={s}
           type="button"
           role="tab"
           aria-selected={step === s}
           onClick={() => go(s)}
-          className={`rounded-xl py-2.5 text-sm font-bold transition ${step === s ? "bg-white text-brand-700 shadow-sm" : "text-stone-600 hover:text-stone-900"}`}
+          className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-bold transition ${step === s ? "bg-white text-brand-700 shadow-sm" : "text-stone-600 hover:text-stone-900"}`}
         >
+          <Icon name={icon} className="h-4 w-4" strokeWidth={2.2} />
           {label}
         </button>
       ))}
@@ -208,9 +210,9 @@ export default function Connexion() {
             {(id) => <Input id={id} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />}
           </Field>
           {error && <Notice tone="error">{error}</Notice>}
-          <Button type="submit" loading={busy} className="w-full">Me connecter</Button>
+          <Button type="submit" loading={busy} className="w-full">{!busy && <Icon name="login" />}Me connecter</Button>
           <p className="text-center text-sm">
-            {link("Mot de passe oublié ?", () => go("oubli"))}
+            {link(<span className="inline-flex items-center gap-1.5"><Icon name="key" className="h-4 w-4" />Mot de passe oublié ?</span>, () => go("oubli"))}
           </p>
         </form>
       )}
@@ -227,7 +229,7 @@ export default function Connexion() {
             {(id) => <Input id={id} type="password" autoComplete="new-password" value={password2} onChange={(e) => setPassword2(e.target.value)} />}
           </Field>
           {error && <Notice tone="error">{error}</Notice>}
-          <Button type="submit" loading={busy} className="w-full">Créer mon compte</Button>
+          <Button type="submit" loading={busy} className="w-full">{!busy && <Icon name="userPlus" />}Créer mon compte</Button>
           <p className="text-center text-sm text-stone-500">
             {email.trim() && !email.includes("@")
               ? "Ensuite : ton prénom et ton nom. Mot de passe oublié ? On t'enverra un code par WhatsApp à ce numéro."
@@ -238,7 +240,7 @@ export default function Connexion() {
 
       {step === "oubli" && (
         <form onSubmit={requestReset} className="mt-8 space-y-4" noValidate>
-          <h2 className="text-lg font-bold text-stone-900">Mot de passe oublié</h2>
+          <h2 className="flex items-center gap-2 text-lg font-bold text-stone-900"><Icon name="key" className="h-5 w-5 text-brand-600" />Mot de passe oublié</h2>
           <p className="text-stone-700">
             Entre l'email ou le numéro de ton compte. On t'envoie un code à 6 chiffres par WhatsApp, au numéro enregistré sur ton compte, pour choisir un nouveau mot de passe.
           </p>
@@ -246,7 +248,7 @@ export default function Connexion() {
             {(id) => <Input id={id} autoComplete="username" inputMode="email" placeholder="prenom@exemple.com ou 07 00 00 00 00" value={login} onChange={(e) => setLogin(e.target.value)} />}
           </Field>
           {error && <Notice tone="error">{error}</Notice>}
-          <Button type="submit" loading={busy} className="w-full">Recevoir un code</Button>
+          <Button type="submit" loading={busy} className="w-full">{!busy && <Icon name="message" />}Recevoir un code</Button>
           <div className="flex justify-between text-sm">
             {link("← Retour", () => go("connexion"))}
             {link("J'ai déjà un code", () => {
@@ -260,7 +262,7 @@ export default function Connexion() {
 
       {step === "code" && (
         <form onSubmit={resetPassword} className="mt-8 space-y-4" noValidate>
-          <h2 className="text-lg font-bold text-stone-900">Nouveau mot de passe</h2>
+          <h2 className="flex items-center gap-2 text-lg font-bold text-stone-900"><Icon name="lock" className="h-5 w-5 text-brand-600" />Nouveau mot de passe</h2>
           {info ? <Notice tone="success">{info}</Notice> : (
             <p className="text-stone-700">Saisis le code reçu par WhatsApp pour <strong>{login.trim()}</strong>, puis ton nouveau mot de passe.</p>
           )}
@@ -287,7 +289,7 @@ export default function Connexion() {
             {(id) => <Input id={id} type="password" autoComplete="new-password" value={password2} onChange={(e) => setPassword2(e.target.value)} />}
           </Field>
           {error && <Notice tone="error">{error}</Notice>}
-          <Button type="submit" loading={busy} className="w-full" disabled={code.length !== 6}>Changer mon mot de passe</Button>
+          <Button type="submit" loading={busy} className="w-full" disabled={code.length !== 6}>{!busy && <Icon name="lock" />}Changer mon mot de passe</Button>
           <p className="text-sm text-stone-500">
             Pas de code au bout de 30 minutes ? Écris-nous à <a href="mailto:contact@previenergie.ci" className="font-medium text-brand-700">contact@previenergie.ci</a> avec ton numéro.
           </p>

@@ -96,7 +96,7 @@ export function DemoMotion() {
           aria-current={on ? "step" : undefined}
           className={`group flex w-full items-start gap-4 rounded-2xl p-4 text-left transition ${align === "right" ? "lg:flex-row-reverse lg:text-right" : ""} ${on ? "bg-white/[0.07] ring-1 ring-white/15" : "opacity-60 hover:opacity-100"}`}
         >
-          <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl transition ${on ? "bg-volt-400 text-night-950" : "bg-white/10 text-white"}`}>
+          <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl transition ${on ? "bg-brand-500 text-white" : "bg-white/10 text-white"}`}>
             <Icon name={s.icon} className="h-5 w-5" strokeWidth={2.2} />
           </span>
           <span>
@@ -127,7 +127,7 @@ export function DemoMotion() {
             {STEPS.map((s, i) => (
               <button key={s.title} type="button" onClick={() => go(i)} className="py-2" aria-label={`Étape ${i + 1} : ${s.title}`}>
                 <span className="block h-1 w-10 overflow-hidden rounded-full bg-white/15 sm:w-12">
-                  <span ref={(el) => { fills.current[i] = el; }} className="block h-full origin-left scale-x-0 rounded-full bg-volt-400" />
+                  <span ref={(el) => { fills.current[i] = el; }} className="block h-full origin-left scale-x-0 rounded-full bg-brand-400" />
                 </span>
               </button>
             ))}
@@ -208,13 +208,13 @@ function SceneScan() {
         <div className="relative">
           <MeterScreen />
           {/* Ligne de lecture */}
-          <span className="d-scan absolute inset-x-1 top-1 h-0.5 rounded-full bg-volt-400 shadow-[0_0_10px_2px_rgba(255,216,77,0.8)]" />
+          <span className="d-scan absolute inset-x-1 top-1 h-0.5 rounded-full bg-brand-400 shadow-[0_0_10px_2px_rgba(251,146,60,0.8)]" />
           {/* Viseur */}
           <span className="d-frame pointer-events-none absolute -inset-2.5" style={at(250)}>
-            <span className="absolute top-0 left-0 h-4 w-4 rounded-tl-md border-t-[3px] border-l-[3px] border-volt-400" />
-            <span className="absolute top-0 right-0 h-4 w-4 rounded-tr-md border-t-[3px] border-r-[3px] border-volt-400" />
-            <span className="absolute bottom-0 left-0 h-4 w-4 rounded-bl-md border-b-[3px] border-l-[3px] border-volt-400" />
-            <span className="absolute right-0 bottom-0 h-4 w-4 rounded-br-md border-r-[3px] border-b-[3px] border-volt-400" />
+            <span className="absolute top-0 left-0 h-4 w-4 rounded-tl-md border-t-[3px] border-l-[3px] border-brand-400" />
+            <span className="absolute top-0 right-0 h-4 w-4 rounded-tr-md border-t-[3px] border-r-[3px] border-brand-400" />
+            <span className="absolute bottom-0 left-0 h-4 w-4 rounded-bl-md border-b-[3px] border-l-[3px] border-brand-400" />
+            <span className="absolute right-0 bottom-0 h-4 w-4 rounded-br-md border-r-[3px] border-b-[3px] border-brand-400" />
           </span>
         </div>
         <div className="mt-3 grid grid-cols-4 gap-1.5">
@@ -295,7 +295,7 @@ function SceneDashboard() {
       <div className="d-in mt-3 rounded-2xl bg-brand-700 p-4 text-white" style={at(0)}>
         <div className="flex items-center justify-between text-[10px]">
           <span className="font-semibold">Jours de courant</span>
-          <span className="d-pop rounded-full bg-volt-400 px-2 py-0.5 font-bold text-night-950" style={at(1300)}>Pense à recharger</span>
+          <span className="d-pop rounded-full bg-white px-2 py-0.5 font-bold text-brand-700" style={at(1300)}>Pense à recharger</span>
         </div>
         <div className="relative mx-auto mt-1 w-[78%]">
           <svg viewBox="0 0 160 92" className="w-full">
@@ -304,7 +304,7 @@ function SceneDashboard() {
               className="d-arc"
               d="M10 82a70 70 0 0 1 140 0"
               fill="none"
-              stroke="#ffd84d"
+              stroke="#ffffff"
               strokeWidth="13"
               strokeLinecap="round"
               strokeDasharray={`${len} ${len}`}
@@ -347,7 +347,7 @@ function SceneDashboard() {
 
 function SceneAlert() {
   return (
-    <div className="absolute inset-0 bg-[linear-gradient(170deg,#0c2a20_0%,#084833_55%,#0a5b3e_100%)] text-white">
+    <div className="absolute inset-0 bg-[linear-gradient(170deg,#1c1917_0%,#431407_55%,#7c2d12_100%)] text-white">
       <div className="pt-16 text-center">
         <p className="text-xs font-medium text-white/75">Mercredi</p>
         <p className="font-display text-6xl leading-none font-bold tracking-tight">18:00</p>
@@ -373,7 +373,7 @@ function Notif({ delay, title, when, icon, ok = false, children }: { delay: numb
   return (
     <div className="d-down rounded-2xl bg-white/90 p-3 text-stone-900 shadow-lg backdrop-blur" style={at(delay)}>
       <div className="flex items-start gap-2.5">
-        <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${ok ? "bg-brand-600 text-white" : "bg-[#08855a] text-volt-400"}`}>
+        <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${ok ? "bg-brand-600 text-white" : "bg-brand-600 text-white"}`}>
           <Icon name={icon} className="h-4 w-4" strokeWidth={2.4} />
         </span>
         <div className="min-w-0 flex-1">

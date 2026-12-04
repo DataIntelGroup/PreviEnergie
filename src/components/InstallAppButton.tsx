@@ -163,7 +163,7 @@ export function InstallGuidePanel({ initial }: { initial: InstallGuide }) {
         </p>
         <ol className="mt-4 space-y-3">
           {g.steps.map((s, i) => (
-            <li key={i} className="flex gap-3.5 rounded-2xl bg-[#f6f8f7] p-3.5 ring-1 ring-brand-100">
+            <li key={i} className="flex gap-3.5 rounded-2xl bg-[#fffaf5] p-3.5 ring-1 ring-brand-100">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-brand-600 shadow-sm ring-1 ring-brand-100">
                 <Icon name={s.icon} className="h-5 w-5" strokeWidth={s.icon === "dots" ? 3.5 : 2} />
               </span>

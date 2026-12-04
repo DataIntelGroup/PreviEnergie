@@ -31,7 +31,7 @@ const INSTALL_PLATFORMS: { icon: IconName; title: string; text: string }[] = [
 // Teintes des pastilles d'icônes, en alternance.
 const TINTS = [
   "bg-brand-50 text-brand-700 ring-brand-100",
-  "bg-volt-200 text-[#7a5800] ring-volt-300",
+  "bg-amber-50 text-amber-700 ring-amber-100",
   "bg-sky-50 text-sky-700 ring-sky-100",
   "bg-rose-50 text-rose-600 ring-rose-100",
 ];
@@ -48,9 +48,9 @@ const FEATURES: { icon: IconName; title: string; text: string }[] = [
 ];
 
 const TIMELINE: { tag: string; icon: IconName; title: string; text: string; tone: string }[] = [
-  { tag: "J-5", icon: "bell", title: "Environ 5 jours", text: "Tu prévois ta recharge, sans stress.", tone: "bg-brand-500 text-white" },
-  { tag: "J-2", icon: "bell", title: "Plus que 2 jours", text: "Recharge avant la date indiquée.", tone: "bg-volt-400 text-night-950" },
-  { tag: "Veille", icon: "moon", title: "Coupure possible cette nuit", text: "Un rappel à 21 h si tu n'as pas rechargé.", tone: "bg-rose-500 text-white" },
+  { tag: "J-5", icon: "bell", title: "Environ 5 jours", text: "Tu prévois ta recharge, sans stress.", tone: "bg-amber-400 text-night-950" },
+  { tag: "J-2", icon: "bell", title: "Plus que 2 jours", text: "Recharge avant la date indiquée.", tone: "bg-brand-600 text-white" },
+  { tag: "Veille", icon: "moon", title: "Coupure possible cette nuit", text: "Un rappel à 21 h si tu n'as pas rechargé.", tone: "bg-rose-600 text-white" },
   { tag: "Après", icon: "sun", title: "La lumière reste allumée", text: "Recharge notée, le compte repart à zéro.", tone: "bg-white text-night-950" },
 ];
 
@@ -89,7 +89,7 @@ const FAQ = [
 function SectionTitle({ kicker, title, children, dark = false }: { kicker?: string; title: string; children?: ReactNode; dark?: boolean }) {
   return (
     <div className="reveal mx-auto max-w-2xl text-center">
-      {kicker && <p className={`text-sm font-semibold ${dark ? "text-volt-400" : "text-brand-600"}`}>{kicker}</p>}
+      {kicker && <p className={`text-sm font-semibold ${dark ? "text-brand-400" : "text-brand-600"}`}>{kicker}</p>}
       <h2 className={`mt-2 text-balance font-display text-[2.1rem] leading-[1.05] font-extrabold tracking-[-0.02em] sm:text-5xl ${dark ? "text-white" : "text-night-950"}`}>{title}</h2>
       {children && <p className={`mt-4 text-lg ${dark ? "text-white/70" : "text-stone-600"}`}>{children}</p>}
     </div>
@@ -114,14 +114,14 @@ export default function Landing() {
 
       {/* Chiffres */}
       <section className="relative z-10 mx-auto -mt-10 max-w-5xl px-5">
-        <div className="reveal grid divide-y divide-stone-200 rounded-3xl bg-white text-center shadow-[0_30px_60px_-30px_rgba(4,19,14,0.35)] ring-1 ring-stone-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="reveal grid divide-y divide-stone-200 rounded-3xl bg-white text-center shadow-[0_30px_60px_-30px_rgba(28,25,23,0.35)] ring-1 ring-stone-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {([
             ["chart", "58 %", "des clients CIE sont en compteur prépayé (CIE, 2022)."],
             ["moon", "2 h du matin", "l'heure où la coupure tombe, quand plus personne ne peut recharger."],
             ["bell", "3 alertes", "avant que le crédit s'épuise : 5 jours, 2 jours et la veille."],
           ] as [IconName, string, string][]).map(([icon, big, text]) => (
             <div key={big} className="px-6 py-8">
-              <span className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-night-950 text-volt-400">
+              <span className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-night-950 text-brand-400">
                 <Icon name={icon} className="h-5 w-5" />
               </span>
               <p className="mt-4 font-display text-4xl font-extrabold tracking-tight text-night-950">{big}</p>
@@ -137,7 +137,7 @@ export default function Landing() {
           Toujours à 18 h, jamais la nuit. Une seule alerte de chaque sorte par recharge, pour ne pas te fatiguer.
         </SectionTitle>
         <div className="reveal relative mt-14">
-          <div className="absolute top-7 right-[12%] left-[12%] hidden h-0.5 bg-gradient-to-r from-brand-400 via-volt-400 to-rose-400 lg:block" aria-hidden />
+          <div className="absolute top-7 right-[12%] left-[12%] hidden h-0.5 bg-gradient-to-r from-amber-400 via-brand-500 to-rose-500 lg:block" aria-hidden />
           <ol className="relative grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {TIMELINE.map((t) => (
               <li key={t.tag} className="text-center">
@@ -160,7 +160,7 @@ export default function Landing() {
         </SectionTitle>
         <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map((f, i) => (
-            <div key={f.title} className="reveal group rounded-3xl bg-stone-50 p-6 text-center ring-1 ring-stone-200/70 transition hover:bg-white hover:shadow-[0_20px_40px_-24px_rgba(4,19,14,0.35)]" style={{ transitionDelay: `${(i % 4) * 70}ms` }}>
+            <div key={f.title} className="reveal group rounded-3xl bg-stone-50 p-6 text-center ring-1 ring-stone-200/70 transition hover:bg-white hover:shadow-[0_20px_40px_-24px_rgba(28,25,23,0.35)]" style={{ transitionDelay: `${(i % 4) * 70}ms` }}>
               <span className={`mx-auto grid h-12 w-12 place-items-center rounded-2xl ring-1 transition group-hover:scale-105 ${TINTS[i % TINTS.length]}`}>
                 <Icon name={f.icon} className="h-6 w-6" />
               </span>
@@ -174,7 +174,7 @@ export default function Landing() {
       {/* Installer l'application */}
       <section id="installer" className="mx-auto max-w-6xl scroll-mt-20 px-5 pb-28">
         <div className="reveal bg-dots relative overflow-hidden rounded-[2.5rem] bg-night-900 px-6 py-14 text-center text-white sm:px-12">
-          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-volt-400 text-night-950">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-brand-500 text-white">
             <Icon name="download" className="h-7 w-7" strokeWidth={2.2} />
           </span>
           <h2 className="mt-5 font-display text-[2.1rem] leading-[1.05] font-extrabold tracking-[-0.02em] sm:text-5xl">Sur ton écran d'accueil</h2>
@@ -185,7 +185,7 @@ export default function Landing() {
           <ul className="mx-auto mt-10 grid max-w-4xl gap-4 sm:grid-cols-3">
             {INSTALL_PLATFORMS.map((p) => (
               <li key={p.title} className="rounded-2xl bg-white/[0.05] p-5 ring-1 ring-white/10">
-                <Icon name={p.icon} className="mx-auto h-6 w-6 text-volt-400" />
+                <Icon name={p.icon} className="mx-auto h-6 w-6 text-brand-400" />
                 <p className="mt-3 font-bold">{p.title}</p>
                 <p className="mt-1 text-sm text-white/65">{p.text}</p>
               </li>
@@ -210,23 +210,23 @@ export default function Landing() {
               return (
                 <div
                   key={p.code}
-                  className={`reveal relative flex flex-col rounded-3xl p-7 text-center ${card} ${featured ? "bg-night-950 text-white shadow-[0_30px_60px_-25px_rgba(4,19,14,0.6)] lg:-translate-y-3" : "bg-white ring-1 ring-stone-200"}`}
+                  className={`reveal relative flex flex-col rounded-3xl p-7 text-center ${card} ${featured ? "bg-night-950 text-white shadow-[0_30px_60px_-25px_rgba(28,25,23,0.6)] lg:-translate-y-3" : "bg-white ring-1 ring-stone-200"}`}
                 >
-                  {featured && <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-volt-400 px-3 py-1 text-xs font-bold text-night-950">Le plus choisi</span>}
+                  {featured && <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-brand-500 px-3 py-1 text-xs font-bold text-white">Le plus choisi</span>}
                   <h3 className="font-display text-xl font-bold">{p.name}</h3>
                   <p className="mt-4">
                     <span className="font-display text-5xl font-extrabold tracking-tight">{fcfa(p.price_fcfa).replace(" FCFA", "")}</span>
                     <span className={featured ? "text-white/60" : "text-stone-500"}> FCFA / mois</span>
                   </p>
                   <ul className={`mt-6 flex-1 space-y-3 text-left text-sm ${featured ? "text-white/80" : "text-stone-700"}`}>
-                    <li className="flex gap-2"><Icon name="check" className={`h-5 w-5 shrink-0 ${featured ? "text-volt-400" : "text-brand-600"}`} /> {p.max_meters} compteur{p.max_meters > 1 ? "s" : ""}</li>
-                    <li className="flex gap-2"><Icon name="check" className={`h-5 w-5 shrink-0 ${featured ? "text-volt-400" : "text-brand-600"}`} /> Prévision et jours restants</li>
-                    <li className="flex gap-2"><Icon name="check" className={`h-5 w-5 shrink-0 ${featured ? "text-volt-400" : "text-brand-600"}`} /> Alertes : {p.channels.map((c) => CHANNEL_LABELS[c].toLowerCase()).join(", ")}</li>
-                    <li className="flex gap-2"><Icon name="check" className={`h-5 w-5 shrink-0 ${featured ? "text-volt-400" : "text-brand-600"}`} /> Historique {p.history_days ? `de ${p.history_days} jours` : "illimité"}</li>
+                    <li className="flex gap-2"><Icon name="check" className={`h-5 w-5 shrink-0 ${featured ? "text-brand-400" : "text-brand-600"}`} /> {p.max_meters} compteur{p.max_meters > 1 ? "s" : ""}</li>
+                    <li className="flex gap-2"><Icon name="check" className={`h-5 w-5 shrink-0 ${featured ? "text-brand-400" : "text-brand-600"}`} /> Prévision et jours restants</li>
+                    <li className="flex gap-2"><Icon name="check" className={`h-5 w-5 shrink-0 ${featured ? "text-brand-400" : "text-brand-600"}`} /> Alertes : {p.channels.map((c) => CHANNEL_LABELS[c].toLowerCase()).join(", ")}</li>
+                    <li className="flex gap-2"><Icon name="check" className={`h-5 w-5 shrink-0 ${featured ? "text-brand-400" : "text-brand-600"}`} /> Historique {p.history_days ? `de ${p.history_days} jours` : "illimité"}</li>
                   </ul>
                   <Link
                     to={R.connexion}
-                    className={`mt-8 rounded-xl py-3.5 text-center font-bold transition ${featured ? "bg-volt-400 text-night-950 hover:bg-volt-300" : "bg-night-950 text-white hover:bg-night-800"}`}
+                    className={`mt-8 rounded-xl py-3.5 text-center font-bold transition ${featured ? "bg-brand-500 text-white hover:bg-brand-400" : "bg-night-950 text-white hover:bg-night-800"}`}
                   >
                     Choisir {p.name}
                   </Link>
@@ -243,10 +243,10 @@ export default function Landing() {
         <SectionTitle kicker="Questions" title="Tu te demandes peut-être…" />
         <div className="mt-12 space-y-3">
           {FAQ.map((f) => (
-            <details key={f.q} className="reveal group rounded-2xl bg-white p-5 ring-1 ring-stone-200 transition open:shadow-[0_16px_40px_-24px_rgba(4,19,14,0.35)]">
+            <details key={f.q} className="reveal group rounded-2xl bg-white p-5 ring-1 ring-stone-200 transition open:shadow-[0_16px_40px_-24px_rgba(28,25,23,0.35)]">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-night-950">
                 {f.q}
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-stone-100 text-night-950 transition group-open:rotate-45 group-open:bg-volt-400">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-stone-100 text-night-950 transition group-open:rotate-45 group-open:bg-brand-500 group-open:text-white">
                   <Icon name="plus" className="h-4 w-4" />
                 </span>
               </summary>
@@ -258,12 +258,12 @@ export default function Landing() {
 
       {/* Appel final */}
       <section className="mx-auto max-w-6xl px-5 pb-24">
-        <div className="reveal relative overflow-hidden rounded-[2.5rem] bg-volt-400 px-6 py-16 text-center text-night-950 sm:px-12">
-          <svg viewBox="0 0 24 24" className="pointer-events-none absolute -top-10 -right-10 h-64 w-64 text-night-950/[0.06] sm:h-80 sm:w-80" fill="currentColor" aria-hidden>
+        <div className="reveal relative overflow-hidden rounded-[2.5rem] bg-hero px-6 py-16 text-center text-white sm:px-12">
+          <svg viewBox="0 0 24 24" className="pointer-events-none absolute -top-10 -right-10 h-64 w-64 text-white/10 sm:h-80 sm:w-80" fill="currentColor" aria-hidden>
             <path d="M13 2 3 14h9l-1 8 10-12h-9z" />
           </svg>
           <h2 className="relative font-display text-[2.1rem] leading-[1.05] font-extrabold tracking-[-0.02em] sm:text-5xl">Ton premier relevé prend une minute</h2>
-          <p className="relative mx-auto mt-4 max-w-xl text-lg text-night-950/75">
+          <p className="relative mx-auto mt-4 max-w-xl text-lg text-white/85">
             Crée ton compte avec ton numéro de téléphone ou ton email, ajoute ton compteur et envoie la première photo. Les 14 premiers jours sont gratuits.
           </p>
           <Link to={R.connexion} className="group relative mt-8 inline-flex items-center gap-2 rounded-xl bg-night-950 px-8 py-4 text-lg font-bold text-white transition hover:bg-night-800">
