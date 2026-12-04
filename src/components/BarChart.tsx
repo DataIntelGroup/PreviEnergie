@@ -12,7 +12,7 @@ export function BarChart({
   bars,
   format,
   height = 160,
-  color = "#ea580c",
+  color = "#08855a",
   emptyText = "Pas encore de données",
 }: {
   bars: Bar[];

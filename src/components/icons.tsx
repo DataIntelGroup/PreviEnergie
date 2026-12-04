@@ -36,6 +36,12 @@ const PATHS = {
   dots: "M12 5h.01M12 12h.01M12 19h.01",
   monitor: "M3 4h18v12H3zM8 20h8m-4-4v4",
   copy: "M9 9h11v11H9zM5 15H4V4h11v1",
+  scan: "M3 7V5a2 2 0 0 1 2-2h2m10 0h2a2 2 0 0 1 2 2v2m0 10v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10",
+  gauge: "M12 15l3.5-3.5M4.2 19a9 9 0 1 1 15.6 0M12 15h.01",
+  calendar: "M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2",
+  plug: "M9 2v5m6-5v5M6 7h12v4a6 6 0 0 1-12 0zm6 10v5",
+  play: "M7 4.5v15l12-7.5z",
+  sun: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10M12 1v2m0 18v2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M1 12h2m18 0h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4",
 } as const;
 
 export type IconName = keyof typeof PATHS;

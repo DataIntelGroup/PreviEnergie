@@ -28,21 +28,30 @@ const INSTALL_PLATFORMS: { icon: IconName; title: string; text: string }[] = [
   { icon: "monitor", title: "Windows et Mac", text: "Chrome ou Edge ; Safari à partir de macOS Sonoma." },
 ];
 
-const STEPS: { icon: IconName; title: string; text: string }[] = [
-  { icon: "camera", title: "Tu photographies ton compteur", text: "Une photo de l'écran suffit. Le chiffre est lu tout seul, tu n'as qu'à confirmer." },
-  { icon: "trend", title: "On apprend ta consommation", text: "Après 3 relevés sur 2 jours, on connaît ta moyenne par jour, recharges déduites." },
-  { icon: "bell", title: "Tu es prévenu à temps", text: "5 jours avant, 2 jours avant et la veille, toujours à 18 h." },
+// Teintes des pastilles d'icônes, en alternance.
+const TINTS = [
+  "bg-brand-50 text-brand-700 ring-brand-100",
+  "bg-volt-200 text-[#7a5800] ring-volt-300",
+  "bg-sky-50 text-sky-700 ring-sky-100",
+  "bg-rose-50 text-rose-600 ring-rose-100",
 ];
 
 const FEATURES: { icon: IconName; title: string; text: string }[] = [
-  { icon: "clock", title: "Jours de courant restants", text: "Une jauge et la date probable de la coupure, calculée avec une marge pour ne pas te prendre de court." },
+  { icon: "gauge", title: "Jours de courant restants", text: "Une jauge et la date probable de la coupure, calculée avec une marge pour ne pas te prendre de court." },
   { icon: "bell", title: "Alertes sur ton téléphone", text: "Notification et email. WhatsApp et SMS à partir de l'offre Essentiel." },
-  { icon: "camera", title: "Lecture des photos", text: "Écran du compteur, reçu ou SMS de recharge : les chiffres sont repris pour toi, tu vérifies." },
+  { icon: "scan", title: "Lecture des photos", text: "Écran du compteur, reçu ou SMS de recharge : les chiffres sont repris pour toi, tu vérifies." },
   { icon: "receipt", title: "Recharges et codes gardés", text: "Wave, Orange Money, MTN MoMo, Moov Money : tout ton historique au même endroit, codes compris." },
   { icon: "chart", title: "Ce que tu dépenses", text: "Consommation par jour, coût par jour et dépenses du mois, pour savoir combien recharger." },
   { icon: "users", title: "Partage avec tes proches", text: "Un parent à l'étranger, un colocataire : chacun suit le compteur depuis son compte et reçoit les alertes." },
-  { icon: "history", title: "Bilan de la semaine", text: "Chaque semaine, ta consommation comparée à la semaine d'avant, avec tes recharges." },
+  { icon: "calendar", title: "Bilan de la semaine", text: "Chaque semaine, ta consommation comparée à la semaine d'avant, avec tes recharges." },
   { icon: "layers", title: "Plusieurs compteurs", text: "La maison, la boutique, chez les parents : prépayés ou postpayés. Au-delà de 5, c'est l'offre Entreprise." },
+];
+
+const TIMELINE: { tag: string; icon: IconName; title: string; text: string; tone: string }[] = [
+  { tag: "J-5", icon: "bell", title: "Environ 5 jours", text: "Tu prévois ta recharge, sans stress.", tone: "bg-brand-500 text-white" },
+  { tag: "J-2", icon: "bell", title: "Plus que 2 jours", text: "Recharge avant la date indiquée.", tone: "bg-volt-400 text-night-950" },
+  { tag: "Veille", icon: "moon", title: "Coupure possible cette nuit", text: "Un rappel à 21 h si tu n'as pas rechargé.", tone: "bg-rose-500 text-white" },
+  { tag: "Après", icon: "sun", title: "La lumière reste allumée", text: "Recharge notée, le compte repart à zéro.", tone: "bg-white text-night-950" },
 ];
 
 const FAQ = [
@@ -77,11 +86,12 @@ const FAQ = [
 ];
 
 /** Titre de section centré, avec une phrase d'explication facultative. */
-function SectionTitle({ title, children }: { title: string; children?: ReactNode }) {
+function SectionTitle({ kicker, title, children, dark = false }: { kicker?: string; title: string; children?: ReactNode; dark?: boolean }) {
   return (
     <div className="reveal mx-auto max-w-2xl text-center">
-      <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h2>
-      {children && <p className="mt-3 text-lg text-stone-600">{children}</p>}
+      {kicker && <p className={`text-sm font-semibold ${dark ? "text-volt-400" : "text-brand-600"}`}>{kicker}</p>}
+      <h2 className={`mt-2 text-balance font-display text-[2.1rem] leading-[1.05] font-extrabold tracking-[-0.02em] sm:text-5xl ${dark ? "text-white" : "text-night-950"}`}>{title}</h2>
+      {children && <p className={`mt-4 text-lg ${dark ? "text-white/70" : "text-stone-600"}`}>{children}</p>}
     </div>
   );
 }
@@ -95,61 +105,48 @@ export default function Landing() {
       .then(({ data }) => setPlans((data as Plan[]) ?? []));
   }, []);
 
+  const card = "w-full sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.84rem)]";
+
   return (
-    <div ref={page} className="min-h-dvh bg-[#fffaf5] text-stone-900">
+    <div ref={page} className="min-h-dvh bg-white text-stone-900">
       <LandingHeader nav={NAV} />
       <Hero onHowItWorks={() => goToSection("#fonctionnement")} />
 
       {/* Chiffres */}
-      <section className="mx-auto max-w-5xl px-5">
-        <div className="reveal grid divide-y divide-stone-200 rounded-2xl bg-white text-center ring-1 ring-stone-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          {[
-            ["58 %", "des clients CIE sont en compteur prépayé (CIE, 2022)."],
-            ["2 h du matin", "l'heure où la coupure tombe, quand plus personne ne peut recharger."],
-            ["3 alertes", "avant que le crédit s'épuise : 5 jours, 2 jours et la veille."],
-          ].map(([big, text]) => (
-            <div key={big} className="px-6 py-7">
-              <p className="text-3xl font-extrabold text-brand-600">{big}</p>
+      <section className="relative z-10 mx-auto -mt-10 max-w-5xl px-5">
+        <div className="reveal grid divide-y divide-stone-200 rounded-3xl bg-white text-center shadow-[0_30px_60px_-30px_rgba(4,19,14,0.35)] ring-1 ring-stone-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          {([
+            ["chart", "58 %", "des clients CIE sont en compteur prépayé (CIE, 2022)."],
+            ["moon", "2 h du matin", "l'heure où la coupure tombe, quand plus personne ne peut recharger."],
+            ["bell", "3 alertes", "avant que le crédit s'épuise : 5 jours, 2 jours et la veille."],
+          ] as [IconName, string, string][]).map(([icon, big, text]) => (
+            <div key={big} className="px-6 py-8">
+              <span className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-night-950 text-volt-400">
+                <Icon name={icon} className="h-5 w-5" />
+              </span>
+              <p className="mt-4 font-display text-4xl font-extrabold tracking-tight text-night-950">{big}</p>
               <p className="mx-auto mt-2 max-w-[16rem] text-sm text-stone-600">{text}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Comment ça marche */}
-      <section id="fonctionnement" className="mx-auto max-w-5xl scroll-mt-20 px-5 py-24">
-        <SectionTitle title="Comment ça marche">Trois étapes, et les coupures ne te tombent plus dessus.</SectionTitle>
-        <ol className="mt-12 grid gap-5 md:grid-cols-3">
-          {STEPS.map((s, i) => (
-            <li key={s.title} className="reveal rounded-2xl bg-white p-7 text-center ring-1 ring-stone-200" style={{ transitionDelay: `${i * 80}ms` }}>
-              <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-brand-50 text-brand-700">
-                <Icon name={s.icon} className="h-6 w-6" />
-              </span>
-              <p className="mt-4 text-sm font-semibold text-brand-700">Étape {i + 1}</p>
-              <h3 className="mt-1 text-lg font-bold">{s.title}</h3>
-              <p className="mt-2 text-stone-600">{s.text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
       {/* Calendrier des alertes */}
-      <section className="mx-auto max-w-5xl px-5">
-        <div className="reveal rounded-3xl bg-brand-600 px-6 py-12 text-center text-white sm:px-12">
-          <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Prévenu au bon moment</h2>
-          <p className="mx-auto mt-4 max-w-xl text-white/90">
-            Les alertes partent à 18 h, jamais la nuit. Une seule alerte de chaque sorte par recharge, pour ne pas te fatiguer.
-          </p>
-          <ol className="mx-auto mt-9 grid max-w-3xl gap-3 sm:grid-cols-3">
-            {[
-              ["J-5", "Environ 5 jours de courant", "Pense à prévoir ta recharge."],
-              ["J-2", "Plus que 2 jours", "Recharge avant la date indiquée."],
-              ["Veille", "Coupure possible cette nuit", "Rappel à 21 h si besoin."],
-            ].map(([tag, title, sub]) => (
-              <li key={tag} className="rounded-2xl bg-white/10 p-5 ring-1 ring-white/20">
-                <span className="inline-block rounded-lg bg-white px-3 py-1 text-sm font-extrabold text-brand-700">{tag}</span>
-                <p className="mt-3 font-bold">{title}</p>
-                <p className="mt-1 text-sm text-white/80">{sub}</p>
+      <section id="alertes" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-24">
+        <SectionTitle kicker="Les alertes" title="Prévenu au bon moment">
+          Toujours à 18 h, jamais la nuit. Une seule alerte de chaque sorte par recharge, pour ne pas te fatiguer.
+        </SectionTitle>
+        <div className="reveal relative mt-14">
+          <div className="absolute top-7 right-[12%] left-[12%] hidden h-0.5 bg-gradient-to-r from-brand-400 via-volt-400 to-rose-400 lg:block" aria-hidden />
+          <ol className="relative grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {TIMELINE.map((t) => (
+              <li key={t.tag} className="text-center">
+                <span className={`mx-auto grid h-14 w-14 place-items-center rounded-2xl shadow-lg ${t.tone} ${t.tag === "Après" ? "ring-1 ring-stone-200" : "ring-4 ring-white"}`}>
+                  <Icon name={t.icon} className="h-6 w-6" strokeWidth={2.2} />
+                </span>
+                <p className="mt-4 text-sm font-bold text-stone-500">{t.tag} · 18:00</p>
+                <p className="mt-1 font-display text-lg font-bold text-night-950">{t.title}</p>
+                <p className="mx-auto mt-1 max-w-[15rem] text-sm text-stone-600">{t.text}</p>
               </li>
             ))}
           </ol>
@@ -157,15 +154,17 @@ export default function Landing() {
       </section>
 
       {/* Fonctionnalités */}
-      <section id="fonctionnalites" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-24">
-        <SectionTitle title="Ce que tu trouves dans l'application">Tout ce qu'il faut pour suivre ton courant, sans tableur ni calcul de tête.</SectionTitle>
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <section id="fonctionnalites" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-28">
+        <SectionTitle kicker="Fonctionnalités" title="Tout ton courant, dans ta poche">
+          Ce qu'il faut pour suivre ta consommation, sans tableur ni calcul de tête.
+        </SectionTitle>
+        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map((f, i) => (
-            <div key={f.title} className="reveal rounded-2xl bg-white p-6 text-center ring-1 ring-stone-200" style={{ transitionDelay: `${(i % 4) * 70}ms` }}>
-              <span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-brand-50 text-brand-700">
-                <Icon name={f.icon} className="h-5 w-5" />
+            <div key={f.title} className="reveal group rounded-3xl bg-stone-50 p-6 text-center ring-1 ring-stone-200/70 transition hover:bg-white hover:shadow-[0_20px_40px_-24px_rgba(4,19,14,0.35)]" style={{ transitionDelay: `${(i % 4) * 70}ms` }}>
+              <span className={`mx-auto grid h-12 w-12 place-items-center rounded-2xl ring-1 transition group-hover:scale-105 ${TINTS[i % TINTS.length]}`}>
+                <Icon name={f.icon} className="h-6 w-6" />
               </span>
-              <h3 className="mt-4 font-bold">{f.title}</h3>
+              <h3 className="mt-4 font-display text-lg font-bold text-night-950">{f.title}</h3>
               <p className="mt-1.5 text-sm text-stone-600">{f.text}</p>
             </div>
           ))}
@@ -173,78 +172,81 @@ export default function Landing() {
       </section>
 
       {/* Installer l'application */}
-      <section id="installer" className="mx-auto max-w-5xl scroll-mt-20 px-5 pb-24">
-        <div className="reveal rounded-3xl bg-white px-6 py-12 text-center ring-1 ring-stone-200 sm:px-12">
-          <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Sur ton écran d'accueil</h2>
-          <p className="mx-auto mt-4 max-w-xl text-lg text-stone-600">
+      <section id="installer" className="mx-auto max-w-6xl scroll-mt-20 px-5 pb-28">
+        <div className="reveal bg-dots relative overflow-hidden rounded-[2.5rem] bg-night-900 px-6 py-14 text-center text-white sm:px-12">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-volt-400 text-night-950">
+            <Icon name="download" className="h-7 w-7" strokeWidth={2.2} />
+          </span>
+          <h2 className="mt-5 font-display text-[2.1rem] leading-[1.05] font-extrabold tracking-[-0.02em] sm:text-5xl">Sur ton écran d'accueil</h2>
+          <p className="mx-auto mt-4 max-w-xl text-lg text-white/70">
             Pas besoin du store : l'application s'installe depuis ton navigateur, s'ouvre en plein écran et se met à jour toute seule. Elle pèse moins de 1 Mo.
           </p>
           <div className="mt-8 flex justify-center"><InstallAppButton className="w-full sm:w-auto" /></div>
-          <ul className="mt-10 grid gap-4 sm:grid-cols-3">
+          <ul className="mx-auto mt-10 grid max-w-4xl gap-4 sm:grid-cols-3">
             {INSTALL_PLATFORMS.map((p) => (
-              <li key={p.title} className="rounded-2xl bg-[#fffaf5] p-5 ring-1 ring-stone-200">
-                <Icon name={p.icon} className="mx-auto h-6 w-6 text-brand-700" />
-                <p className="mt-3 font-bold text-stone-900">{p.title}</p>
-                <p className="mt-1 text-sm text-stone-600">{p.text}</p>
+              <li key={p.title} className="rounded-2xl bg-white/[0.05] p-5 ring-1 ring-white/10">
+                <Icon name={p.icon} className="mx-auto h-6 w-6 text-volt-400" />
+                <p className="mt-3 font-bold">{p.title}</p>
+                <p className="mt-1 text-sm text-white/65">{p.text}</p>
               </li>
             ))}
           </ul>
-          <p className="mt-6 text-sm text-stone-500">Sur iPhone, il faut installer l'application pour recevoir les alertes par notification.</p>
+          <p className="mt-6 text-sm text-white/50">Sur iPhone, il faut installer l'application pour recevoir les alertes par notification.</p>
         </div>
       </section>
 
       {/* Tarifs */}
-      <section id="tarifs" className="scroll-mt-20 border-y border-stone-200 bg-white py-24">
+      <section id="tarifs" className="scroll-mt-20 bg-stone-50 py-28">
         <div className="mx-auto max-w-6xl px-5">
-          <SectionTitle title="14 jours gratuits, puis dès 1 000 FCFA par mois">
+          <SectionTitle kicker="Tarifs" title="14 jours gratuits, puis dès 1 000 FCFA par mois">
             L'essai ne demande aucun paiement. Ensuite, tu paies chaque mois par Wave, Orange Money ou MTN MoMo, et ton offre est activée en moins de 30 minutes.
           </SectionTitle>
           <div className="reveal mt-6 flex items-center justify-center gap-3">
             {LOGO_METHODS.map((m) => <PaymentLogo key={m} method={m} className="h-11 w-11" />)}
           </div>
-          <div className="mt-12 flex flex-wrap justify-center gap-5">
+          <div className="mt-14 flex flex-wrap justify-center gap-5">
             {(plans ?? []).filter((p) => p.price_fcfa > 0).map((p, i) => {
               const featured = i === 1;
               return (
                 <div
                   key={p.code}
-                  className={`reveal relative flex w-full flex-col rounded-2xl p-7 text-center sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.84rem)] ${featured ? "bg-stone-900 text-white" : "bg-stone-50 ring-1 ring-stone-200"}`}
+                  className={`reveal relative flex flex-col rounded-3xl p-7 text-center ${card} ${featured ? "bg-night-950 text-white shadow-[0_30px_60px_-25px_rgba(4,19,14,0.6)] lg:-translate-y-3" : "bg-white ring-1 ring-stone-200"}`}
                 >
-                  {featured && <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-brand-500 px-3 py-1 text-xs font-bold text-white">Le plus choisi</span>}
-                  <h3 className="text-lg font-bold">{p.name}</h3>
+                  {featured && <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-volt-400 px-3 py-1 text-xs font-bold text-night-950">Le plus choisi</span>}
+                  <h3 className="font-display text-xl font-bold">{p.name}</h3>
                   <p className="mt-4">
-                    <span className="text-4xl font-extrabold">{fcfa(p.price_fcfa).replace(" FCFA", "")}</span>
-                    <span className={featured ? "text-stone-300" : "text-stone-500"}> FCFA / mois</span>
+                    <span className="font-display text-5xl font-extrabold tracking-tight">{fcfa(p.price_fcfa).replace(" FCFA", "")}</span>
+                    <span className={featured ? "text-white/60" : "text-stone-500"}> FCFA / mois</span>
                   </p>
-                  <ul className={`mt-6 flex-1 space-y-3 text-left text-sm ${featured ? "text-stone-200" : "text-stone-700"}`}>
-                    <li className="flex gap-2"><Icon name="check" className="h-5 w-5 shrink-0 text-brand-500" /> {p.max_meters} compteur{p.max_meters > 1 ? "s" : ""}</li>
-                    <li className="flex gap-2"><Icon name="check" className="h-5 w-5 shrink-0 text-brand-500" /> Prévision et jours restants</li>
-                    <li className="flex gap-2"><Icon name="check" className="h-5 w-5 shrink-0 text-brand-500" /> Alertes : {p.channels.map((c) => CHANNEL_LABELS[c].toLowerCase()).join(", ")}</li>
-                    <li className="flex gap-2"><Icon name="check" className="h-5 w-5 shrink-0 text-brand-500" /> Historique {p.history_days ? `de ${p.history_days} jours` : "illimité"}</li>
+                  <ul className={`mt-6 flex-1 space-y-3 text-left text-sm ${featured ? "text-white/80" : "text-stone-700"}`}>
+                    <li className="flex gap-2"><Icon name="check" className={`h-5 w-5 shrink-0 ${featured ? "text-volt-400" : "text-brand-600"}`} /> {p.max_meters} compteur{p.max_meters > 1 ? "s" : ""}</li>
+                    <li className="flex gap-2"><Icon name="check" className={`h-5 w-5 shrink-0 ${featured ? "text-volt-400" : "text-brand-600"}`} /> Prévision et jours restants</li>
+                    <li className="flex gap-2"><Icon name="check" className={`h-5 w-5 shrink-0 ${featured ? "text-volt-400" : "text-brand-600"}`} /> Alertes : {p.channels.map((c) => CHANNEL_LABELS[c].toLowerCase()).join(", ")}</li>
+                    <li className="flex gap-2"><Icon name="check" className={`h-5 w-5 shrink-0 ${featured ? "text-volt-400" : "text-brand-600"}`} /> Historique {p.history_days ? `de ${p.history_days} jours` : "illimité"}</li>
                   </ul>
                   <Link
                     to={R.connexion}
-                    className={`mt-8 rounded-xl py-3.5 text-center font-bold transition ${featured ? "bg-brand-500 text-white hover:bg-brand-400" : "bg-white text-stone-900 ring-1 ring-stone-300 hover:ring-stone-400"}`}
+                    className={`mt-8 rounded-xl py-3.5 text-center font-bold transition ${featured ? "bg-volt-400 text-night-950 hover:bg-volt-300" : "bg-night-950 text-white hover:bg-night-800"}`}
                   >
                     Choisir {p.name}
                   </Link>
                 </div>
               );
             })}
-            {plans === null && [0, 1, 2].map((i) => <div key={i} className="h-96 w-full animate-pulse rounded-2xl bg-stone-100 sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.84rem)]" />)}
+            {plans === null && [0, 1, 2].map((i) => <div key={i} className={`h-96 animate-pulse rounded-3xl bg-stone-200/60 ${card}`} />)}
           </div>
         </div>
       </section>
 
       {/* Questions */}
-      <section id="questions" className="mx-auto max-w-3xl scroll-mt-20 px-5 py-24">
-        <SectionTitle title="Questions fréquentes" />
-        <div className="mt-10 space-y-3">
+      <section id="questions" className="mx-auto max-w-3xl scroll-mt-20 px-5 py-28">
+        <SectionTitle kicker="Questions" title="Tu te demandes peut-être…" />
+        <div className="mt-12 space-y-3">
           {FAQ.map((f) => (
-            <details key={f.q} className="reveal group rounded-2xl bg-white p-5 ring-1 ring-stone-200 open:ring-stone-300">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
+            <details key={f.q} className="reveal group rounded-2xl bg-white p-5 ring-1 ring-stone-200 transition open:shadow-[0_16px_40px_-24px_rgba(4,19,14,0.35)]">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-night-950">
                 {f.q}
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-stone-100 text-stone-700 transition group-open:rotate-45">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-stone-100 text-night-950 transition group-open:rotate-45 group-open:bg-volt-400">
                   <Icon name="plus" className="h-4 w-4" />
                 </span>
               </summary>
@@ -255,29 +257,33 @@ export default function Landing() {
       </section>
 
       {/* Appel final */}
-      <section className="mx-auto max-w-5xl px-5 pb-20">
-        <div className="reveal rounded-3xl bg-stone-900 px-6 py-14 text-center text-white sm:px-12">
-          <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Ton premier relevé prend une minute</h2>
-          <p className="mx-auto mt-3 max-w-xl text-stone-300">
+      <section className="mx-auto max-w-6xl px-5 pb-24">
+        <div className="reveal relative overflow-hidden rounded-[2.5rem] bg-volt-400 px-6 py-16 text-center text-night-950 sm:px-12">
+          <svg viewBox="0 0 24 24" className="pointer-events-none absolute -top-10 -right-10 h-64 w-64 text-night-950/[0.06] sm:h-80 sm:w-80" fill="currentColor" aria-hidden>
+            <path d="M13 2 3 14h9l-1 8 10-12h-9z" />
+          </svg>
+          <h2 className="relative font-display text-[2.1rem] leading-[1.05] font-extrabold tracking-[-0.02em] sm:text-5xl">Ton premier relevé prend une minute</h2>
+          <p className="relative mx-auto mt-4 max-w-xl text-lg text-night-950/75">
             Crée ton compte avec ton numéro de téléphone ou ton email, ajoute ton compteur et envoie la première photo. Les 14 premiers jours sont gratuits.
           </p>
-          <Link to={R.connexion} className="mt-8 inline-flex items-center gap-2 rounded-xl bg-brand-500 px-8 py-4 font-bold text-white transition hover:bg-brand-400">
-            Commencer gratuitement <Icon name="arrowRight" className="h-5 w-5" />
+          <Link to={R.connexion} className="group relative mt-8 inline-flex items-center gap-2 rounded-xl bg-night-950 px-8 py-4 text-lg font-bold text-white transition hover:bg-night-800">
+            Commencer gratuitement <Icon name="arrowRight" className="h-5 w-5 transition group-hover:translate-x-0.5" />
           </Link>
         </div>
       </section>
 
-      <footer className="border-t border-stone-200 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-col items-center gap-3 px-5 py-10 text-center text-sm text-stone-500">
-          <div className="flex items-center gap-2">
-            <Logo className="h-7 w-7" />
-            <span>© {new Date().getFullYear()} PréviÉnergie · Data Intelligence Group</span>
+      <footer className="bg-night-950 text-white">
+        <div className="mx-auto flex max-w-5xl flex-col items-center gap-4 px-5 py-12 text-center text-sm text-white/60">
+          <div className="flex items-center gap-2.5">
+            <Logo className="h-8 w-8" />
+            <span className="font-display text-lg font-extrabold text-white">Prévi<span className="text-brand-400">Énergie</span></span>
           </div>
-          <p className="font-medium text-stone-600">Service indépendant, non affilié à la CIE.</p>
-          <div className="flex gap-5">
-            <Link to={R.confidentialite} className="hover:text-brand-700">Confidentialité</Link>
-            <a href="mailto:contact@previenergie.ci" className="hover:text-brand-700">Contact</a>
+          <p className="font-medium text-white/75">Service indépendant, non affilié à la CIE.</p>
+          <div className="flex gap-6">
+            <Link to={R.confidentialite} className="hover:text-white">Confidentialité</Link>
+            <a href="mailto:contact@previenergie.ci" className="hover:text-white">Contact</a>
           </div>
+          <p>© {new Date().getFullYear()} PréviÉnergie · Data Intelligence Group</p>
         </div>
       </footer>
     </div>

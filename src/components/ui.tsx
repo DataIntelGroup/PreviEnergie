@@ -81,7 +81,7 @@ export function AppLoader({ message, delay = false }: { message?: string; delay?
         <div className="pe-splash__glow" />
         <div className="pe-splash__mark">
           <svg viewBox="0 0 512 512" aria-hidden>
-            <rect width="512" height="512" rx="112" fill="#ea580c" />
+            <rect width="512" height="512" rx="112" fill="#08855a" />
             <circle cx="256" cy="256" r="168" fill="none" stroke="#fff" strokeOpacity="0.22" strokeWidth="28" />
             <circle className="pe-arc" cx="256" cy="256" r="168" />
             <path className="pe-bolt" d="M282 112 172 286h72l-22 114 112-178h-74z" />

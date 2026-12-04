@@ -90,13 +90,13 @@ async function sendPush(to: Recipient, msg: Message): Promise<SendResult> {
 // ---------------------------------------------------------------- email
 function emailHtml(msg: Message): string {
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-  return `<!doctype html><html lang="fr"><body style="margin:0;background:#fff7ed;font-family:Arial,sans-serif">
+  return `<!doctype html><html lang="fr"><body style="margin:0;background:#edfcf4;font-family:Arial,sans-serif">
 <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px">
 <table width="100%" style="max-width:480px;background:#ffffff;border-radius:16px;overflow:hidden">
-<tr><td style="background:#ea580c;color:#ffffff;padding:18px 24px;font-size:20px;font-weight:bold">PréviÉnergie</td></tr>
-<tr><td style="padding:24px;color:#1c1917;font-size:16px;line-height:1.5">
+<tr><td style="background:#08855a;color:#ffffff;padding:18px 24px;font-size:20px;font-weight:bold">PréviÉnergie</td></tr>
+<tr><td style="padding:24px;color:#151a17;font-size:16px;line-height:1.5">
 <p style="margin:0 0 8px;font-weight:bold">${esc(msg.title)}</p><p style="margin:0 0 20px">${esc(msg.body)}</p>
-<a href="${esc(msg.url)}" style="display:inline-block;background:#ea580c;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:bold">Ouvrir PréviÉnergie</a>
+<a href="${esc(msg.url)}" style="display:inline-block;background:#08855a;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:bold">Ouvrir PréviÉnergie</a>
 </td></tr>
 <tr><td style="padding:16px 24px;color:#78716c;font-size:12px;border-top:1px solid #f5f5f4">
 Service indépendant, non affilié à la CIE. Tu peux régler tes alertes dans l'application.</td></tr>

@@ -1,9 +1,12 @@
-// En-tête et héros de la page publique : une seule colonne, centrée.
+// En-tête et héros de la page publique : fond nuit, texte centré, puis la
+// démo animée du téléphone avec ses quatre étapes.
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "@/components/icons";
 import { Logo } from "@/components/Layout";
 import { InstallAppButton } from "@/components/InstallAppButton";
+import { LOGO_METHODS, PaymentLogo } from "@/components/PaymentLogo";
+import { DemoMotion } from "@/components/landing/DemoMotion";
 import { R } from "@/lib/routes";
 
 export interface NavItem {
@@ -70,15 +73,15 @@ export function LandingHeader({ nav }: { nav: NavItem[] }) {
         }}
         className={
           mobile
-            ? `rounded-xl px-3 py-3 font-semibold transition active:scale-[0.98] ${on ? "bg-brand-50 text-brand-700" : "text-stone-700"}`
-            : `relative py-2 text-[15px] font-medium transition ${on ? "text-brand-700" : "text-stone-600 hover:text-stone-900"}`
+            ? `rounded-xl px-3 py-3 font-semibold transition active:scale-[0.98] ${on ? "bg-white/10 text-volt-400" : "text-white/85"}`
+            : `relative py-2 text-[15px] font-medium transition ${on ? "text-white" : "text-white/65 hover:text-white"}`
         }
       >
         {n.label}
         {!mobile && (
           <span
             aria-hidden
-            className={`absolute -bottom-0.5 left-0 h-0.5 rounded-full bg-brand-600 transition-all duration-300 ${on ? "w-full opacity-100" : "w-0 opacity-0"}`}
+            className={`absolute -bottom-0.5 left-0 h-0.5 rounded-full bg-volt-400 transition-all duration-300 ${on ? "w-full opacity-100" : "w-0 opacity-0"}`}
           />
         )}
       </a>
@@ -86,16 +89,16 @@ export function LandingHeader({ nav }: { nav: NavItem[] }) {
   };
 
   return (
-    <header className={`sticky top-0 z-40 transition-colors ${scrolled ? "border-b border-stone-200/80 bg-[#fffaf5]/90 backdrop-blur" : "bg-transparent"}`}>
+    <header className={`sticky top-0 z-40 text-white transition-colors ${scrolled || menu ? "border-b border-white/10 bg-night-950/90 backdrop-blur-md" : "bg-night-950"}`}>
       <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
-        <Link to={R.accueilPublic} className="flex items-center gap-2.5 font-extrabold" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+        <Link to={R.accueilPublic} className="flex items-center gap-2.5" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
           <Logo className="h-10 w-10" />
-          <span className="text-xl tracking-tight sm:text-2xl">Prévi<span className="text-brand-600">Énergie</span></span>
+          <span className="font-display text-xl font-extrabold tracking-tight sm:text-2xl">Prévi<span className="text-brand-400">Énergie</span></span>
         </Link>
         <nav className="hidden items-center gap-8 md:flex" aria-label="Sections">{nav.map((n) => link(n))}</nav>
         <div className="hidden items-center gap-2 md:flex">
-          <Link to={R.connexion} className="rounded-full px-4 py-2 text-[15px] font-semibold text-stone-800 transition hover:bg-white">Se connecter</Link>
-          <Link to={R.connexion} className="rounded-full bg-stone-900 px-5 py-2.5 text-[15px] font-semibold text-white transition hover:bg-stone-800">
+          <Link to={R.connexion} className="rounded-full px-4 py-2 text-[15px] font-semibold text-white/85 transition hover:text-white">Se connecter</Link>
+          <Link to={R.connexion} className="rounded-full bg-volt-400 px-5 py-2.5 text-[15px] font-bold text-night-950 transition hover:bg-volt-300">
             Créer un compte
           </Link>
         </div>
@@ -104,11 +107,11 @@ export function LandingHeader({ nav }: { nav: NavItem[] }) {
         </button>
       </div>
       {menu && (
-        <div className="animate-fade-up border-t border-stone-200 bg-white px-5 py-4 md:hidden">
+        <div className="animate-fade-up border-t border-white/10 px-5 py-4 md:hidden">
           <nav className="flex flex-col gap-1" aria-label="Sections">{nav.map((n) => link(n, true))}</nav>
           <div className="mt-3 grid grid-cols-2 gap-2">
-            <Link to={R.connexion} className="rounded-xl py-3 text-center font-semibold ring-1 ring-stone-200 active:scale-[0.98]">Se connecter</Link>
-            <Link to={R.connexion} className="rounded-xl bg-stone-900 py-3 text-center font-semibold text-white active:scale-[0.98]">Créer un compte</Link>
+            <Link to={R.connexion} className="rounded-xl py-3 text-center font-semibold ring-1 ring-white/20 active:scale-[0.98]">Se connecter</Link>
+            <Link to={R.connexion} className="rounded-xl bg-volt-400 py-3 text-center font-bold text-night-950 active:scale-[0.98]">Créer un compte</Link>
           </div>
         </div>
       )}
@@ -118,42 +121,63 @@ export function LandingHeader({ nav }: { nav: NavItem[] }) {
 
 export function Hero({ onHowItWorks }: { onHowItWorks: () => void }) {
   return (
-    <section className="mx-auto max-w-3xl px-5 pt-14 pb-16 text-center sm:pt-20 sm:pb-20">
-      <p className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-sm font-medium text-stone-700 ring-1 ring-stone-200">
-        <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden /> Pour les abonnés CIE, prépayé et postpayé
-      </p>
-      <h1 className="mt-7 text-[2.6rem] leading-[1.05] font-extrabold tracking-tight text-stone-900 sm:text-6xl">
-        Plus jamais de
-        <br />
-        <span className="text-brand-600">coupure surprise.</span>
-      </h1>
-      <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-stone-600 sm:text-xl">
-        Tu prends ton compteur en photo, PréviÉnergie compte les jours de courant qu'il te reste.
-        Tu reçois un message à 18 h, à l'heure où tu peux encore aller recharger.
-      </p>
-      <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-        <Link
-          to={R.connexion}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-7 py-3.5 text-lg font-bold text-white transition hover:bg-brand-700 active:scale-[0.98] sm:w-auto"
-        >
-          Commencer gratuitement <Icon name="arrowRight" className="h-5 w-5" />
-        </Link>
-        <button
-          onClick={onHowItWorks}
-          className="inline-flex w-full items-center justify-center rounded-xl bg-white px-7 py-3.5 text-lg font-bold text-stone-800 ring-1 ring-stone-300 transition hover:ring-stone-400 active:scale-[0.98] sm:w-auto"
-        >
-          Voir comment ça marche
-        </button>
-      </div>
-      <ul className="mt-7 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[15px] text-stone-600">
-        {["14 jours gratuits", "Sans engagement"].map((t) => (
-          <li key={t} className="flex items-center gap-2">
-            <Icon name="check" className="h-4 w-4 text-emerald-600" strokeWidth={3} />
-            {t}
+    <section className="bg-dots relative overflow-hidden bg-night-950 text-white">
+      {/* Courbe de consommation en fond : le fil conducteur de la page */}
+      <svg viewBox="0 0 1440 400" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 top-[18rem] h-[26rem] w-full opacity-30 sm:top-[16rem] sm:opacity-60" aria-hidden>
+        <path d="M0 300 C 120 280, 180 200, 300 230 S 480 320, 600 250 S 780 120, 900 170 S 1080 300, 1200 220 S 1360 140, 1440 160" fill="none" stroke="#16b072" strokeOpacity="0.35" strokeWidth="2" />
+        <path d="M0 330 C 160 320, 220 260, 340 280 S 520 350, 660 300 S 820 210, 960 240 S 1140 330, 1260 280 S 1380 230, 1440 240" fill="none" stroke="#ffd84d" strokeOpacity="0.18" strokeWidth="1.5" strokeDasharray="4 8" />
+      </svg>
+
+      <div className="relative mx-auto max-w-3xl px-5 pt-14 pb-14 text-center sm:pt-20">
+        <p className="animate-fade-up inline-flex items-center gap-2 rounded-full bg-white/[0.06] px-4 py-1.5 text-sm font-medium text-white/85 ring-1 ring-white/15">
+          <Icon name="bolt" className="h-4 w-4 text-volt-400" strokeWidth={2.4} /> Pour les abonnés CIE, prépayé et postpayé
+        </p>
+        <h1 className="animate-fade-up mt-7 font-display text-[2.9rem] leading-[0.98] font-extrabold tracking-[-0.03em] sm:text-7xl">
+          Plus jamais de
+          <br />
+          <span className="text-volt-400">coupure surprise.</span>
+        </h1>
+        <p className="animate-fade-up mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/70 sm:text-xl" style={{ animationDelay: "80ms" }}>
+          Tu prends ton compteur en photo, PréviÉnergie compte les jours de courant qu'il te reste.
+          Tu reçois un message à 18 h, à l'heure où tu peux encore aller recharger.
+        </p>
+        <div className="animate-fade-up mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row" style={{ animationDelay: "140ms" }}>
+          <Link
+            to={R.connexion}
+            className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-volt-400 px-7 py-4 text-lg font-bold text-night-950 shadow-[0_10px_30px_-8px_rgba(255,216,77,0.55)] transition hover:bg-volt-300 active:scale-[0.98] sm:w-auto"
+          >
+            Commencer gratuitement <Icon name="arrowRight" className="h-5 w-5 transition group-hover:translate-x-0.5" />
+          </Link>
+          <button
+            onClick={onHowItWorks}
+            className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl bg-white/[0.06] px-7 py-4 text-lg font-bold text-white ring-1 ring-white/20 transition hover:bg-white/10 active:scale-[0.98] sm:w-auto"
+          >
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-white text-night-950">
+              <svg viewBox="0 0 24 24" className="ml-0.5 h-3 w-3" fill="currentColor" aria-hidden><path d="M7 4.5v15l12-7.5z" /></svg>
+            </span>
+            Voir en 15 secondes
+          </button>
+        </div>
+        <ul className="animate-fade-up mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-[15px] text-white/70" style={{ animationDelay: "200ms" }}>
+          {["14 jours gratuits", "Sans engagement"].map((t) => (
+            <li key={t} className="flex items-center gap-2">
+              <Icon name="check" className="h-4 w-4 text-brand-400" strokeWidth={3} />
+              {t}
+            </li>
+          ))}
+          <li className="flex items-center gap-2">
+            <span className="flex -space-x-1.5">
+              {LOGO_METHODS.map((m) => <PaymentLogo key={m} method={m} className="h-6 w-6 rounded-full ring-2 ring-night-950" decorative />)}
+            </span>
+            Wave, Orange Money, MTN
           </li>
-        ))}
-      </ul>
-      <div className="mt-6 flex justify-center"><InstallAppButton variant="link" /></div>
+        </ul>
+        <div className="mt-5 flex justify-center"><InstallAppButton variant="dark" /></div>
+      </div>
+
+      <div id="fonctionnement" className="relative scroll-mt-16 px-5 pt-6 pb-20 sm:pb-24">
+        <DemoMotion />
+      </div>
     </section>
   );
 }

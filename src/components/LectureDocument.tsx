@@ -137,7 +137,7 @@ const SMS_EXEMPLE: [string, string][] = [
 /** Ce que l'on peut importer : capture du SMS de la CIE, reçu Wave, PDF Orange Money. */
 function ExempleCapture() {
   return (
-    <details className="group rounded-2xl bg-[#fffaf5] p-4 ring-1 ring-brand-100">
+    <details className="group rounded-2xl bg-[#f6f8f7] p-4 ring-1 ring-brand-100">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-stone-700">
         Quelles captures marchent ?
         <Icon name="plus" className="h-4 w-4 text-brand-600 transition group-open:rotate-45" />

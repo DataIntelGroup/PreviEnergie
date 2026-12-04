@@ -38,8 +38,8 @@ export default defineConfig({
         scope: "/",
         display: "standalone",
         orientation: "portrait",
-        background_color: "#fffaf5", // crème de la page d'accueil (écran de démarrage)
-        theme_color: "#ea580c",
+        background_color: "#f6f8f7", // crème de la page d'accueil (écran de démarrage)
+        theme_color: "#08855a",
         categories: ["utilities", "lifestyle"],
         icons: [
           { src: "pwa-64x64.png", sizes: "64x64", type: "image/png", purpose: "any" },

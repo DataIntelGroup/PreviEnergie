@@ -1,5 +1,5 @@
 // Jauge des jours de courant restants (BF-11) : vert, ambre, rouge.
-// `onColor` : version blanche, posée sur la carte orange de l'accueil.
+// `onColor` : version blanche, posée sur la carte verte de l'accueil.
 import type { GaugeLevel } from "@shared/prevision.ts";
 
 const COLORS: Record<GaugeLevel, string> = {
@@ -9,7 +9,7 @@ const COLORS: Record<GaugeLevel, string> = {
   unknown: "#d6d3d1",
 };
 
-// Sur fond orange, l'ambre et le rouge se confondent avec le fond : on garde
+// Sur fond de couleur, l'ambre et le rouge se confondent avec le fond : on garde
 // le blanc pour l'arc et on signale le niveau par la pastille de statut.
 const ON_COLOR: Record<GaugeLevel, string> = {
   green: "#ffffff",
