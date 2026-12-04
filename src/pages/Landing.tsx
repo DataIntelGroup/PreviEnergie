@@ -18,7 +18,6 @@ const NAV = [
   { href: "#fonctionnement", label: "Comment ça marche" },
   { href: "#fonctionnalites", label: "Fonctionnalités" },
   { href: "#tarifs", label: "Tarifs" },
-  { href: "#questions", label: "Questions" },
 ];
 
 // Navigateurs qui savent installer une application web.
@@ -281,6 +280,7 @@ export default function Landing() {
           <p className="font-medium text-white/75">Service indépendant, non affilié à la CIE.</p>
           <div className="flex gap-6">
             <Link to={R.confidentialite} className="hover:text-white">Confidentialité</Link>
+            <a href="#questions" onClick={(e) => { e.preventDefault(); goToSection("#questions"); }} className="hover:text-white">Questions fréquentes</a>
             <a href="mailto:contact@previenergie.ci" className="hover:text-white">Contact</a>
           </div>
           <p>© {new Date().getFullYear()} PréviÉnergie · Data Intelligence Group</p>

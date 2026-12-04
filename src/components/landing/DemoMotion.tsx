@@ -3,8 +3,11 @@
 // Tout est dessiné en HTML et CSS : pas de vidéo à télécharger, net sur tous
 // les écrans. Les étapes à côté du téléphone suivent la scène en cours et
 // permettent d'y sauter. Avec « réduire les animations », rien ne défile seul.
+// Le son (demoSound.ts) est coupé au départ : on l'active d'un clic, ou en
+// touchant « Voir en 15 secondes » en haut de la page.
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/icons";
+import { sfx, startPad, stopPad, unlock } from "@/components/landing/demoSound";
 
 const STEPS: { icon: IconName; title: string; text: string; ms: number }[] = [
   { icon: "scan", title: "Scanne ton compteur", text: "Une photo de l'écran : le chiffre est lu tout seul.", ms: 4000 },
@@ -12,6 +15,22 @@ const STEPS: { icon: IconName; title: string; text: string; ms: number }[] = [
   { icon: "gauge", title: "Vois tes jours restants", text: "Et la date probable de la coupure, avec une marge.", ms: 3800 },
   { icon: "bell", title: "Sois prévenu à 18 h", text: "Tu recharges à temps, la lumière reste allumée.", ms: 4000 },
 ];
+
+// Sons de chaque scène, calés sur les animations (en millisecondes).
+const CUES: [number, keyof typeof sfx][][] = [
+  [[0, "whoosh"], [1650, "shutter"], [2200, "pop"]],
+  [[0, "whoosh"], [250, "pop"], [1500, "tap"], [1900, "success"]],
+  [[0, "whoosh"], [200, "rise"], [600, "pop"], [1300, "pop"]],
+  [[0, "whoosh"], [350, "ding"], [2100, "ding"]],
+];
+
+const PLAY_EVENT = "previenergie:demo";
+
+/** Relance la démo depuis le début, avec le son. À appeler pendant un clic. */
+export function playDemoWithSound() {
+  unlock();
+  window.dispatchEvent(new Event(PLAY_EVENT));
+}
 
 /** Délai d'apparition d'un élément dans sa scène. */
 const at = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
@@ -33,6 +52,7 @@ export function DemoMotion() {
   const [round, setRound] = useState(0);
   const [playing, setPlaying] = useState(!reduced);
   const [visible, setVisible] = useState(true);
+  const [sound, setSound] = useState(false);
   const elapsed = useRef(0);
   const fills = useRef<(HTMLSpanElement | null)[]>([]);
   const root = useRef<HTMLDivElement>(null);
@@ -83,6 +103,42 @@ export function DemoMotion() {
     elapsed.current = 0;
     setRound((r) => r + 1);
     setScene(i);
+  };
+
+  // Bouton « Voir en 15 secondes » : on repart du début, son allumé.
+  useEffect(() => {
+    const onPlay = () => {
+      setSound(true);
+      setPlaying(true);
+      elapsed.current = 0;
+      setRound((r) => r + 1);
+      setScene(0);
+    };
+    window.addEventListener(PLAY_EVENT, onPlay);
+    return () => window.removeEventListener(PLAY_EVENT, onPlay);
+  }, []);
+
+  // Les sons de la scène en cours (seulement ceux qui restent à venir).
+  useEffect(() => {
+    if (!sound || !running) return;
+    const timers = CUES[scene]
+      .filter(([ms]) => ms >= elapsed.current)
+      .map(([ms, name]) => window.setTimeout(() => sfx[name](), ms - elapsed.current));
+    return () => timers.forEach((t) => clearTimeout(t));
+  }, [scene, round, sound, running]);
+
+  // La nappe musicale, tant que la démo joue avec le son.
+  useEffect(() => {
+    if (!sound || !running) return;
+    startPad();
+    return () => stopPad();
+  }, [sound, running]);
+
+  const toggleSound = () => {
+    if (sound) return setSound(false);
+    if (!unlock()) return;
+    setSound(true);
+    setPlaying(true);
   };
 
   const step = (i: number, align: "left" | "right") => {
@@ -143,6 +199,15 @@ export function DemoMotion() {
             ) : (
               <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden><path d="M8 5v14l11-7z" /></svg>
             )}
+          </button>
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-pressed={sound}
+            className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition ${sound ? "bg-brand-500 text-white hover:bg-brand-400" : "bg-white/10 text-white hover:bg-white/20"}`}
+          >
+            <Icon name={sound ? "volume" : "volumeOff"} className="h-4 w-4" />
+            {sound ? "Son activé" : "Activer le son"}
           </button>
         </figcaption>
         {/* Sur mobile : la légende de l'étape en cours, sous le téléphone. */}

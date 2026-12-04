@@ -144,6 +144,18 @@ input[type="number"]::-webkit-outer-spin-button {
   .d-scan { display: none; }
 }
 
+/* Ville de nuit de la bannière (CityNight) : fenêtres et étoiles qui
+   scintillent, feux des tours, reflets sur la lagune. */
+.pe-twinkle { animation: pe-twinkle 5s ease-in-out infinite; }
+.pe-beacon { animation: pe-beacon 2.4s ease-in-out infinite; }
+.pe-shimmer { animation: pe-shimmer 6s ease-in-out infinite; }
+@keyframes pe-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+@keyframes pe-beacon { 0%, 60%, 100% { opacity: 0.25; } 70%, 90% { opacity: 1; } }
+@keyframes pe-shimmer { 0%, 100% { transform: translateX(0); opacity: 0.25; } 50% { transform: translateX(24px); opacity: 0.08; } }
+@media (prefers-reduced-motion: reduce) {
+  .pe-twinkle, .pe-beacon, .pe-shimmer { animation: none; }
+}
+
 /* Fond pointillé, comme les pixels d'un écran de compteur. */
 .bg-dots {
   background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);

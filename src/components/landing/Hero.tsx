@@ -6,7 +6,8 @@ import { Icon } from "@/components/icons";
 import { Logo } from "@/components/Layout";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { LOGO_METHODS, PaymentLogo } from "@/components/PaymentLogo";
-import { DemoMotion } from "@/components/landing/DemoMotion";
+import { CityNight } from "@/components/landing/CityNight";
+import { DemoMotion, playDemoWithSound } from "@/components/landing/DemoMotion";
 import { R } from "@/lib/routes";
 
 export interface NavItem {
@@ -123,12 +124,12 @@ export function LandingHeader({ nav }: { nav: NavItem[] }) {
 
 export function Hero({ onHowItWorks }: { onHowItWorks: () => void }) {
   return (
-    <section className="bg-dots relative overflow-hidden bg-night-950 text-white">
-      {/* Courbe de consommation en fond : le fil conducteur de la page */}
-      <svg viewBox="0 0 1440 400" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 top-[18rem] h-[26rem] w-full opacity-30 sm:top-[16rem] sm:opacity-60" aria-hidden>
-        <path d="M0 300 C 120 280, 180 200, 300 230 S 480 320, 600 250 S 780 120, 900 170 S 1080 300, 1200 220 S 1360 140, 1440 160" fill="none" stroke="#f97316" strokeOpacity="0.35" strokeWidth="2" />
-        <path d="M0 330 C 160 320, 220 260, 340 280 S 520 350, 660 300 S 820 210, 960 240 S 1140 330, 1260 280 S 1380 230, 1440 240" fill="none" stroke="#fdba74" strokeOpacity="0.18" strokeWidth="1.5" strokeDasharray="4 8" />
-      </svg>
+    <section className="relative overflow-hidden bg-night-950 text-white">
+      {/* Ville de nuit : la lumière reste allumée. Un voile sombre en haut
+          garde le titre lisible. */}
+      <CityNight className="pointer-events-none absolute inset-x-0 top-[33rem] h-[30rem] w-full sm:top-[16rem] sm:h-[36rem]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[52rem] bg-[radial-gradient(ellipse_34rem_22rem_at_50%_52%,rgba(15,13,12,0.82),rgba(15,13,12,0.45)_55%,transparent_80%)]" aria-hidden />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[24rem] bg-gradient-to-b from-night-950 via-night-950/80 to-transparent sm:h-[20rem]" aria-hidden />
 
       <div className="relative mx-auto max-w-3xl px-5 pt-14 pb-14 text-center sm:pt-20">
         <p className="animate-fade-up inline-flex items-center gap-2 rounded-full bg-white/[0.06] px-4 py-1.5 text-sm font-medium text-white/85 ring-1 ring-white/15">
@@ -151,7 +152,10 @@ export function Hero({ onHowItWorks }: { onHowItWorks: () => void }) {
             Commencer gratuitement <Icon name="arrowRight" className="h-5 w-5 transition group-hover:translate-x-0.5" />
           </Link>
           <button
-            onClick={onHowItWorks}
+            onClick={() => {
+              playDemoWithSound();
+              onHowItWorks();
+            }}
             className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl bg-white/[0.06] px-7 py-4 text-lg font-bold text-white ring-1 ring-white/20 transition hover:bg-white/10 active:scale-[0.98] sm:w-auto"
           >
             <span className="grid h-6 w-6 place-items-center rounded-full bg-white text-night-950">
