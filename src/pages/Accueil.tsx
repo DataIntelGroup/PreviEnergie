@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { BarChart } from "@/components/BarChart";
 import { CutoffQuestion } from "@/components/CutoffQuestion";
-import { BillHero, toBill, WeeklyCard } from "@/components/Facture";
+import { AverageCard, BillHero, toBill, WeeklyCard } from "@/components/Facture";
 import { Gauge } from "@/components/Gauge";
 import { Icon, type IconName } from "@/components/icons";
 import { MeterPicker } from "@/components/MeterPicker";
@@ -227,6 +227,8 @@ export default function Accueil() {
         </div>
       </div>
 
+      <AverageCard avgKwhDay={forecast?.avgKwhDay ?? null} priceKwh={priceKwh} preliminary={forecast?.status === "preliminary"} />
+
       {forecast?.anomaly && (
         <Notice tone="warning">Ta consommation récente a doublé par rapport à d'habitude. Vérifie la climatisation, le congélateur ou un appareil resté allumé.</Notice>
       )}
@@ -260,7 +262,7 @@ export default function Accueil() {
             <h2 className="font-bold">Consommation des 14 derniers jours</h2>
             <Link to={R.historique} className="text-sm font-semibold text-brand-700">Tout l'historique →</Link>
           </div>
-          <BarChart bars={bars} format={(v) => kwh(v)} emptyText="Les barres apparaîtront après deux relevés espacés de quelques heures." />
+          <BarChart bars={bars} format={(v) => kwh(v)} average={forecast?.avgKwhDay ?? null} emptyText="Les barres apparaîtront après deux relevés espacés de quelques heures." />
         </Card>
         <div className="space-y-6">
         <WeeklyCard weekly={weekly} />

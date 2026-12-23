@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { planAlerts } from "../supabase/functions/_shared/alertes.ts";
-import { consumptionInWindow, formatChange, weeklySummary } from "../supabase/functions/_shared/bilan.ts";
+import { consumptionInWindow, formatChange, periodAverages, weeklySummary } from "../supabase/functions/_shared/bilan.ts";
 import { buildSegments, computeForecast, type Reading } from "../supabase/functions/_shared/prevision.ts";
 import { DEFAULT_SETTINGS } from "../supabase/functions/_shared/reglages.ts";
 
@@ -97,5 +97,22 @@ describe("envoi du bilan", () => {
   it("jamais par SMS", () => {
     const [a] = bilans({ ...base, now: NOW, userChannels: ["sms", "push"], planChannels: ["sms", "push"] });
     expect(a.channels).toEqual(["push"]);
+  });
+});
+
+describe("moyennes par jour, semaine et mois", () => {
+  it("multiplie la moyenne par 7 et par 30, au prix du kWh", () => {
+    const avg = periodAverages(5, 110)!;
+    expect(avg.day).toEqual({ days: 1, kwh: 5, costFcfa: 550 });
+    expect(avg.week).toEqual({ days: 7, kwh: 35, costFcfa: 3850 });
+    expect(avg.month).toEqual({ days: 30, kwh: 150, costFcfa: 16500 });
+  });
+
+  it("rien à montrer pendant l'apprentissage", () => {
+    expect(periodAverages(null, 110)).toBeNull();
+  });
+
+  it("une consommation nulle reste une moyenne", () => {
+    expect(periodAverages(0, 110)?.month).toEqual({ days: 30, kwh: 0, costFcfa: 0 });
   });
 });

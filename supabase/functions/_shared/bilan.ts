@@ -56,6 +56,22 @@ export function weeklySummary(segments: Segment[], recharges: Recharge[], now: D
   };
 }
 
+export interface PeriodAverage {
+  days: number;
+  kwh: number;
+  costFcfa: number;
+}
+
+/** Moyenne ramenée au jour, à la semaine (7 jours) et au mois (30 jours) ; null pendant l'apprentissage. */
+export function periodAverages(
+  avgKwhDay: number | null,
+  priceKwh: number,
+): { day: PeriodAverage; week: PeriodAverage; month: PeriodAverage } | null {
+  if (avgKwhDay === null) return null;
+  const over = (days: number): PeriodAverage => ({ days, kwh: avgKwhDay * days, costFcfa: avgKwhDay * days * priceKwh });
+  return { day: over(1), week: over(7), month: over(30) };
+}
+
 export function formatChange(change: number | null): string {
   if (change === null) return "première semaine suivie";
   const pct = Math.round(change * 100);

@@ -1,6 +1,6 @@
 // Estimation de la prochaine facture postpayée (BF-14) et bilan de la
 // semaine (BF-21), affichés sur le tableau de bord.
-import { formatChange, type WeeklySummary } from "@shared/bilan.ts";
+import { formatChange, periodAverages, type WeeklySummary } from "@shared/bilan.ts";
 import { type Bill, type BillEstimate } from "@shared/facture.ts";
 import { Link } from "react-router-dom";
 import { fcfa, fmtDate, kwh } from "@/lib/format";
@@ -73,6 +73,38 @@ export function BillHero({ estimate, monthly, learning, canEdit }: {
       </div>
       <p className="mt-3 text-xs text-white/75">{BASIS[estimate.basis]}{estimate.stale ? " Pense à ajouter tes dernières factures." : ""}</p>
     </div>
+  );
+}
+
+/** Carte « Ta consommation moyenne » : par jour, par semaine et par mois. */
+export function AverageCard({ avgKwhDay, priceKwh, preliminary }: { avgKwhDay: number | null; priceKwh: number; preliminary: boolean }) {
+  const avg = periodAverages(avgKwhDay, priceKwh);
+  if (!avg) return null;
+  const items = [
+    { label: "Par jour", ...avg.day },
+    { label: "Par semaine", ...avg.week },
+    { label: "Par mois", ...avg.month },
+  ];
+  return (
+    <Card className="p-5">
+      <h2 className="font-bold">Ta consommation moyenne</h2>
+      <dl className="mt-4 grid gap-3 sm:grid-cols-3">
+        {items.map((i) => {
+          const main = i.days === 30;
+          return (
+            <div key={i.label} className={`rounded-xl p-4 ${main ? "bg-brand-50 ring-1 ring-brand-200" : "bg-stone-50"}`}>
+              <dt className={`text-xs font-semibold ${main ? "text-brand-700" : "text-stone-500"}`}>{i.label}</dt>
+              <dd className="tabular mt-1 text-2xl font-extrabold text-stone-900">{kwh(i.kwh)}</dd>
+              <dd className="tabular mt-0.5 text-sm text-stone-600">environ {fcfa(i.costFcfa)}</dd>
+            </div>
+          );
+        })}
+      </dl>
+      <p className="mt-3 text-xs text-stone-500">
+        D'après tes relevés des 30 derniers jours, les plus récents comptent davantage. Mois de 30 jours.
+        {preliminary ? " Première estimation, affinée après 7 jours de relevés." : ""}
+      </p>
+    </Card>
   );
 }
 

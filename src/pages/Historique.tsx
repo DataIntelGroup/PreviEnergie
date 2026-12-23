@@ -84,7 +84,7 @@ export default function Historique() {
             ))}
           </div>
         </div>
-        <BarChart bars={bars} format={(v) => kwh(v)} emptyText="Les barres apparaîtront après deux relevés espacés de quelques heures." />
+        <BarChart bars={bars} format={(v) => kwh(v)} average={forecast?.avgKwhDay ?? null} emptyText="Les barres apparaîtront après deux relevés espacés de quelques heures." />
       </Card>
 
       <div className="grid content-start gap-4 sm:grid-cols-2 lg:grid-cols-1">
