@@ -64,7 +64,7 @@ let vapidReady = false;
 async function sendPush(to: Recipient, msg: Message): Promise<SendResult> {
   if (to.push.length === 0) return { ok: false, error: "aucun appareil abonné" };
   if (!vapidReady) {
-    webpush.setVapidDetails(env("VAPID_SUBJECT") ?? "mailto:contact@previenergie.ci", env("VAPID_PUBLIC_KEY")!, env("VAPID_PRIVATE_KEY")!);
+    webpush.setVapidDetails(env("VAPID_SUBJECT") ?? "mailto:contact@previenergie.com", env("VAPID_PUBLIC_KEY")!, env("VAPID_PRIVATE_KEY")!);
     vapidReady = true;
   }
   const payload = JSON.stringify({ title: msg.title, body: msg.body, url: msg.url, tag: msg.tag });

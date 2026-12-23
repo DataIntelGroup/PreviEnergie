@@ -17,7 +17,7 @@ export default function Confidentialite() {
         <p><strong>Pourquoi :</strong> calculer ta consommation, prévoir la coupure et te prévenir sur les canaux que tu choisis. Les photos, reçus et factures sont lus directement sur ton téléphone pour en extraire les chiffres : ils ne sont envoyés à aucun service extérieur pour cette lecture.</p>
         <p><strong>WhatsApp et SMS :</strong> uniquement si tu les actives, avec ton accord explicite, que tu peux retirer à tout moment dans Alertes.</p>
         <p><strong>Tes droits :</strong> tu peux télécharger toutes tes données et supprimer ton compte depuis Mon compte. La suppression efface aussi tes photos. Les paiements restent enregistrés sans ton nom, pour la comptabilité.</p>
-        <p>Le traitement fait l'objet d'une déclaration auprès de l'ARTCI. Pour toute question : <a href="mailto:contact@previenergie.ci" className="font-medium text-brand-700">contact@previenergie.ci</a>.</p>
+        <p>Le traitement fait l'objet d'une déclaration auprès de l'ARTCI. Pour toute question : <a href="mailto:contact@previenergie.com" className="font-medium text-brand-700">contact@previenergie.com</a>.</p>
       </div>
       <div className="flex gap-4 pt-2">
         <button onClick={back} className="font-semibold text-brand-700">← Retour</button>

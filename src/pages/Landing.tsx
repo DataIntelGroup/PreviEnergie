@@ -284,7 +284,7 @@ export default function Landing() {
           <div className="flex gap-6">
             <Link to={R.confidentialite} className="hover:text-white">Confidentialité</Link>
             <a href="#questions" onClick={(e) => { e.preventDefault(); goToSection("#questions"); }} className="hover:text-white">Questions fréquentes</a>
-            <a href="mailto:contact@previenergie.ci" className="hover:text-white">Contact</a>
+            <a href="mailto:contact@previenergie.com" className="hover:text-white">Contact</a>
           </div>
           <p>© {new Date().getFullYear()} PréviÉnergie · Data Intelligence Group</p>
         </div>

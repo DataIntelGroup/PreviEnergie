@@ -51,7 +51,7 @@ function RequireProfile() {
   if (profile.suspended) {
     return (
       <BareLayout>
-        <Notice tone="error">Ton compte est suspendu. Écris à contact@previenergie.ci pour en savoir plus.</Notice>
+        <Notice tone="error">Ton compte est suspendu. Écris à contact@previenergie.com pour en savoir plus.</Notice>
         <Button variant="ghost" className="mt-4 w-full" onClick={() => void signOut()}>Me déconnecter</Button>
       </BareLayout>
     );

@@ -291,7 +291,7 @@ export default function Connexion() {
           {error && <Notice tone="error">{error}</Notice>}
           <Button type="submit" loading={busy} className="w-full" disabled={code.length !== 6}>{!busy && <Icon name="lock" />}Changer mon mot de passe</Button>
           <p className="text-sm text-stone-500">
-            Pas de code au bout de 30 minutes ? Écris-nous à <a href="mailto:contact@previenergie.ci" className="font-medium text-brand-700">contact@previenergie.ci</a> avec ton numéro.
+            Pas de code au bout de 30 minutes ? Écris-nous à <a href="mailto:contact@previenergie.com" className="font-medium text-brand-700">contact@previenergie.com</a> avec ton numéro.
           </p>
           <div className="text-sm">{link("← Retour à la connexion", () => { setCode(""); go("connexion"); })}</div>
         </form>
