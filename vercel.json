@@ -15,6 +15,12 @@
       ]
     },
     { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
-    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/", "headers": [{ "key": "Link", "value": "<https://www.previenergie.com/>; rel=\"canonical\"" }] },
+    { "source": "/connexion", "headers": [{ "key": "Link", "value": "<https://www.previenergie.com/connexion>; rel=\"canonical\"" }] },
+    { "source": "/confidentialite", "headers": [{ "key": "Link", "value": "<https://www.previenergie.com/confidentialite>; rel=\"canonical\"" }] },
+    { "source": "/app/:path*", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/admin/:path*", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/profil", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
   ]
 }

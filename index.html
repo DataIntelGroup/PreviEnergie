@@ -3,8 +3,72 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>PréviÉnergie</title>
-    <meta name="description" content="Suis ta consommation CIE et sois prévenu avant la coupure. Service indépendant, non affilié à la CIE." />
+    <title>PréviÉnergie : suis ton compteur CIE, évite la coupure</title>
+    <meta name="description" content="Prends ton compteur CIE en photo : PréviÉnergie calcule les jours de courant qu'il te reste et te prévient avant la coupure. 14 jours gratuits. Service indépendant, non affilié à la CIE." />
+    <!-- Aperçu quand le lien est partagé (WhatsApp, Facebook, X…). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PréviÉnergie" />
+    <meta property="og:locale" content="fr_CI" />
+    <meta property="og:url" content="https://www.previenergie.com/" />
+    <meta property="og:title" content="Plus jamais de coupure surprise" />
+    <meta property="og:description" content="Prends ton compteur en photo, vois tes jours de courant restants et sois prévenu avant la coupure. 14 jours gratuits." />
+    <meta property="og:image" content="https://www.previenergie.com/partage.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="PréviÉnergie : plus jamais de coupure surprise" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Fiche d'identité du site pour les moteurs de recherche. -->
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.previenergie.com/#organisation",
+      "name": "PréviÉnergie",
+      "alternateName": [
+        "Previenergie",
+        "Prévi Énergie"
+      ],
+      "url": "https://www.previenergie.com/",
+      "logo": "https://www.previenergie.com/pwa-512x512.png",
+      "areaServed": {
+        "@type": "Country",
+        "name": "Côte d'Ivoire"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.previenergie.com/#site",
+      "name": "PréviÉnergie",
+      "alternateName": [
+        "Previenergie",
+        "Prévi Énergie",
+        "previenergie.com"
+      ],
+      "url": "https://www.previenergie.com/",
+      "inLanguage": "fr",
+      "publisher": {
+        "@id": "https://www.previenergie.com/#organisation"
+      }
+    },
+    {
+      "@type": "WebApplication",
+      "name": "PréviÉnergie",
+      "url": "https://www.previenergie.com/",
+      "image": "https://www.previenergie.com/partage.png",
+      "description": "Prends ton compteur CIE en photo : PréviÉnergie calcule les jours de courant qu'il te reste et te prévient avant la coupure. 14 jours gratuits. Service indépendant, non affilié à la CIE.",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Android, iOS, Windows, macOS",
+      "browserRequirements": "JavaScript",
+      "inLanguage": "fr",
+      "publisher": {
+        "@id": "https://www.previenergie.com/#organisation"
+      }
+    }
+  ]
+}
+    </script>
     <meta name="theme-color" content="#ea580c" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/logo.svg" type="image/svg+xml" />
@@ -59,6 +123,15 @@
     </style>
   </head>
   <body>
+    <noscript>
+      <style>.pe-splash { display: none !important; }</style>
+      <main style="max-width: 40rem; margin: 3rem auto; padding: 0 1.25rem; font-family: system-ui, sans-serif; color: #1c1917; line-height: 1.6">
+        <h1>PréviÉnergie : plus jamais de coupure surprise</h1>
+        <p>Prends ton compteur CIE en photo, prépayé ou postpayé : PréviÉnergie calcule ta consommation moyenne, les jours de courant qu'il te reste et la date probable de la coupure. Tu es prévenu 5 jours avant, 2 jours avant et la veille.</p>
+        <p>14 jours gratuits, puis un abonnement mensuel sans engagement, payable par Wave, Orange Money ou MTN MoMo.</p>
+        <p>Service indépendant, non affilié à la CIE. Active JavaScript dans ton navigateur pour utiliser l'application.</p>
+      </main>
+    </noscript>
     <div id="root">
       <div class="pe-splash" role="status" aria-label="Chargement de PréviÉnergie">
         <div class="pe-splash__stage">

@@ -59,7 +59,7 @@ export default defineConfig({
       injectManifest: {
         globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,woff2}"],
         // Lecteur de PDF (430 Ko + son worker de 1,2 Mo) : chargé seulement quand on importe un PDF.
-        globIgnores: ["**/pdf-text-*.js", "**/pdf.worker*"],
+        globIgnores: ["**/pdf-text-*.js", "**/pdf.worker*", "partage.png"],
       },
       devOptions: { enabled: false },
     }),

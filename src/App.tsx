@@ -8,6 +8,7 @@ import { AppLoader, Button, FullPageSpinner, Notice, ToastProvider } from "@/com
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { DataProvider } from "@/lib/data";
 import { R } from "@/lib/routes";
+import { usePageMeta } from "@/lib/seo";
 import { isProfileComplete } from "@/lib/types";
 
 // Chaque écran est chargé à part : la page publique reste légère.
@@ -79,6 +80,7 @@ function PublicHome() {
 /** Fine barre orange en haut de l'écran à chaque changement de page. */
 function RouteProgress() {
   const { pathname } = useLocation();
+  usePageMeta();
   return <div key={pathname} className="route-progress" aria-hidden />;
 }
 
