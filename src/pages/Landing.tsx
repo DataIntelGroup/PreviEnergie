@@ -218,7 +218,7 @@ export default function Landing() {
                   <h3 className="font-display text-xl font-bold">{p.name}</h3>
                   <p className="mt-4">
                     <span className="font-display text-5xl font-extrabold tracking-tight">{fcfa(p.price_fcfa).replace(" FCFA", "")}</span>
-                    <span className={featured ? "text-white/60" : "text-stone-500"}> FCFA / mois</span>
+                    <span className={`mt-1 block text-sm ${featured ? "text-white/60" : "text-stone-500"}`}>FCFA / mois</span>
                   </p>
                   <ul className={`mt-6 flex-1 space-y-3 text-left text-sm ${featured ? "text-white/80" : "text-stone-700"}`}>
                     <li className="flex gap-2"><Icon name="check" className={`h-5 w-5 shrink-0 ${featured ? "text-brand-400" : "text-brand-600"}`} /> {p.max_meters} compteur{p.max_meters > 1 ? "s" : ""}</li>
