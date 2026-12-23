@@ -3,7 +3,7 @@ import { formatPhone, PASSWORD_MIN } from "@shared/validation.ts";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ProfileForm } from "@/components/ProfileForm";
-import { Button, Card, Field, Input, Notice, PageTitle, Sheet, useToast } from "@/components/ui";
+import { Button, Card, Field, Input, Notice, PageTitle, PasswordInput, Sheet, useToast } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { useData } from "@/lib/data";
 import { fmtDateLong } from "@/lib/format";
@@ -39,10 +39,10 @@ function PasswordCard() {
         <p className="text-sm text-stone-500">Pour te connecter avec ton email ou ton numéro de téléphone.</p>
       </div>
       <Field label="Nouveau mot de passe" hint={`${PASSWORD_MIN} caractères au moins.`}>
-        {(id) => <Input id={id} type="password" autoComplete="new-password" value={pwd} onChange={(e) => setPwd(e.target.value)} />}
+        {(id) => <PasswordInput id={id} autoComplete="new-password" value={pwd} onChange={(e) => setPwd(e.target.value)} />}
       </Field>
       <Field label="Retape-le">
-        {(id) => <Input id={id} type="password" autoComplete="new-password" value={pwd2} onChange={(e) => setPwd2(e.target.value)} />}
+        {(id) => <PasswordInput id={id} autoComplete="new-password" value={pwd2} onChange={(e) => setPwd2(e.target.value)} />}
       </Field>
       {error && <Notice tone="error">{error}</Notice>}
       <Button variant="secondary" className="w-full" loading={busy} disabled={!pwd || !pwd2} onClick={() => void save()}>Enregistrer le mot de passe</Button>

@@ -8,7 +8,7 @@ import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "rea
 import { Navigate, useSearchParams } from "react-router-dom";
 import { Icon, type IconName } from "@/components/icons";
 import { BareLayout } from "@/components/Layout";
-import { Button, Field, Input, Notice } from "@/components/ui";
+import { Button, Field, Input, Notice, PasswordInput } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { safeNext } from "@/lib/routes";
 import { callFunction, errorMessage, isConfigured, supabase } from "@/lib/supabase";
@@ -207,7 +207,7 @@ export default function Connexion() {
             )}
           </Field>
           <Field label="Mot de passe">
-            {(id) => <Input id={id} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />}
+            {(id) => <PasswordInput id={id} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />}
           </Field>
           {error && <Notice tone="error">{error}</Notice>}
           <Button type="submit" loading={busy} className="w-full">{!busy && <Icon name="login" />}Me connecter</Button>
@@ -223,10 +223,10 @@ export default function Connexion() {
             {(id) => <Input id={id} autoComplete="username" inputMode="email" placeholder="prenom@exemple.com ou 07 00 00 00 00" value={email} onChange={(e) => setEmail(e.target.value)} />}
           </Field>
           <Field label="Choisis un mot de passe" hint={`${PASSWORD_MIN} caractères au moins.`}>
-            {(id) => <Input id={id} type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />}
+            {(id) => <PasswordInput id={id} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />}
           </Field>
           <Field label="Retape le mot de passe">
-            {(id) => <Input id={id} type="password" autoComplete="new-password" value={password2} onChange={(e) => setPassword2(e.target.value)} />}
+            {(id) => <PasswordInput id={id} autoComplete="new-password" value={password2} onChange={(e) => setPassword2(e.target.value)} />}
           </Field>
           {error && <Notice tone="error">{error}</Notice>}
           <Button type="submit" loading={busy} className="w-full">{!busy && <Icon name="userPlus" />}Créer mon compte</Button>
@@ -283,10 +283,10 @@ export default function Connexion() {
             )}
           </Field>
           <Field label="Nouveau mot de passe" hint={`${PASSWORD_MIN} caractères au moins.`}>
-            {(id) => <Input id={id} type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />}
+            {(id) => <PasswordInput id={id} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />}
           </Field>
           <Field label="Retape le mot de passe">
-            {(id) => <Input id={id} type="password" autoComplete="new-password" value={password2} onChange={(e) => setPassword2(e.target.value)} />}
+            {(id) => <PasswordInput id={id} autoComplete="new-password" value={password2} onChange={(e) => setPassword2(e.target.value)} />}
           </Field>
           {error && <Notice tone="error">{error}</Notice>}
           <Button type="submit" loading={busy} className="w-full" disabled={code.length !== 6}>{!busy && <Icon name="lock" />}Changer mon mot de passe</Button>

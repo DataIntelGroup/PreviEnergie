@@ -270,7 +270,7 @@ async function auth() {
   const body = {
     site_url: site,
     // « /** » : le lien de l'email peut ramener sur n'importe quelle page (/app, /app/offres…).
-    uri_allow_list: [site, "http://localhost:5173", "http://localhost:4173"]
+    uri_allow_list: [site, ...(process.env.APP_ORIGINS ?? "").split(",").map((o) => o.trim()).filter(Boolean), "http://localhost:5173", "http://localhost:4173"]
       .filter((v, i, a) => a.indexOf(v) === i)
       .flatMap((o) => [o, `${o.replace(/\/$/, "")}/**`])
       .join(","),
@@ -482,11 +482,14 @@ async function netlify() {
 // son adresse dans APP_URL, les origines autorisées et l'authentification.
 async function site(url) {
   if (!url || !/^https:\/\/[^/\s]+$/.test(url.replace(/\/$/, ""))) {
-    throw new Error("Usage : npm run deploy -- site https://previenergie.vercel.app");
+    throw new Error("Usage : npm run deploy -- site https://www.previenergie.com");
   }
   const clean = url.replace(/\/$/, "");
   setEnv("APP_URL", clean);
-  setEnv("APP_ORIGINS", [clean, "http://localhost:5173", "http://localhost:4173"].join(","));
+  // Les adresses déjà autorisées restent valables : des apps installées et des
+  // liens d'alertes les utilisent encore.
+  const known = (process.env.APP_ORIGINS ?? "").split(",").map((o) => o.trim()).filter(Boolean);
+  setEnv("APP_ORIGINS", [...new Set([clean, ...known, "http://localhost:5173", "http://localhost:4173"])].join(","));
   await secrets();
   await auth();
   console.log(`Adresse publique réglée : ${clean}`);

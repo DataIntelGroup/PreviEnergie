@@ -254,3 +254,9 @@ a[href]:focus-visible, button:focus-visible, [role="tab"]:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .section-flash, .route-progress, .btn-loading::after, .btn-bolt { animation: none; }
 }
+
+/* Edge ajoute son propre œil aux mots de passe : on garde seulement le nôtre. */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}

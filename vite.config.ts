@@ -5,7 +5,7 @@ import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 // Adresse publique du site, pour le manifeste.
-const SITE_URL = (process.env.VITE_SITE_URL ?? "https://previenergie.vercel.app").replace(/\/$/, "");
+const SITE_URL = (process.env.VITE_SITE_URL ?? "https://www.previenergie.com").replace(/\/$/, "");
 
 export default defineConfig({
   resolve: {
