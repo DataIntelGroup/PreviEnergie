@@ -23,7 +23,7 @@ const DESCRIPTIONS: Record<Channel, string> = {
 
 export default function Alertes() {
   const { profile, refreshProfile } = useAuth();
-  const { currentPlan, meters, settings } = useData();
+  const { currentPlan, meters, plans, settings } = useData();
   const toast = useToast();
   const [push, setPush] = useState<PushState | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -40,6 +40,9 @@ export default function Alertes() {
 
   if (!profile) return null;
   const planChannels = currentPlan?.channels ?? ["push", "email"];
+  // WhatsApp et SMS : proposés seulement si une offre en vente les comprend.
+  const offered = (c: Channel) => planChannels.includes(c) || plans.some((p) => p.active && p.channels.includes(c));
+  const including = (c: Channel) => plans.filter((p) => p.active && p.channels.includes(c)).map((p) => p.name).join(", ");
 
   async function update(patch: Record<string, unknown>, ok?: string) {
     const { error } = await supabase.from("profiles").update(patch).eq("id", profile!.id);
@@ -106,7 +109,7 @@ export default function Alertes() {
       <Card className="p-5">
         <h2 className="font-semibold">Canaux</h2>
         <div className="divide-y divide-stone-100">
-          {(["push", "email", "whatsapp", "sms"] as Channel[]).map((c) => {
+          {(["push", "email", "whatsapp", "sms"] as Channel[]).filter(offered).map((c) => {
             const included = planChannels.includes(c);
             const on = c === "push" ? push === "on" && profile.channels.includes("push") : profile.channels.includes(c) && (c !== "whatsapp" || !!profile.whatsapp_consent_at) && (c !== "sms" || !!profile.sms_consent_at);
             const noEmail = c === "email" && !profile.email;
@@ -115,7 +118,7 @@ export default function Alertes() {
               <div key={c}>
                 <Toggle
                   label={CHANNEL_LABELS[c]}
-                  description={noEmail ? "Ton compte a été créé avec ton numéro, sans email." : included ? DESCRIPTIONS[c] : "Inclus dans les offres Essentiel et Famille / Pro."}
+                  description={noEmail ? "Ton compte a été créé avec ton numéro, sans email." : included ? DESCRIPTIONS[c] : `Inclus dans : ${including(c)}.`}
                   checked={on && included && !noEmail}
                   disabled={!included || unavailable || busy === c}
                   onChange={(v) => void toggleChannel(c, v)}
@@ -129,7 +132,7 @@ export default function Alertes() {
             );
           })}
         </div>
-        {!planChannels.includes("whatsapp") && (
+        {!planChannels.includes("whatsapp") && offered("whatsapp") && (
           <Link to={R.offres} className="mt-2 block text-sm font-semibold text-brand-700">Recevoir aussi mes alertes par WhatsApp et SMS →</Link>
         )}
       </Card>

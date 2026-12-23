@@ -54,7 +54,7 @@ export function ProfileForm({ profile, submitLabel, onSaved }: { profile: Profil
       <Field label="Nom" error={errors.lastName}>
         {(id) => <Input id={id} autoComplete="family-name" value={lastName} onChange={(e) => setLastName(e.target.value)} maxLength={60} />}
       </Field>
-      <Field label="Numéro de téléphone" error={errors.phone} hint="Pour les alertes WhatsApp et SMS, si tu les actives.">
+      <Field label="Numéro de téléphone" error={errors.phone} hint="Pour te connecter, et recevoir un code si tu oublies ton mot de passe.">
         {(id) => (
           <Input
             id={id}

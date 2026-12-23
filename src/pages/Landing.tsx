@@ -37,7 +37,7 @@ const TINTS = [
 
 const FEATURES: { icon: IconName; title: string; text: string }[] = [
   { icon: "gauge", title: "Jours de courant restants", text: "Une jauge et la date probable de la coupure, calculée avec une marge pour ne pas te prendre de court." },
-  { icon: "bell", title: "Alertes sur ton téléphone", text: "Notification et email. WhatsApp et SMS à partir de l'offre Essentiel." },
+  { icon: "bell", title: "Alertes sur ton téléphone", text: "Par notification et par email, même quand l'application est fermée." },
   { icon: "scan", title: "Lecture des photos", text: "Écran du compteur, reçu ou SMS de recharge : les chiffres sont repris pour toi, tu vérifies." },
   { icon: "receipt", title: "Recharges et codes gardés", text: "Wave, Orange Money, MTN MoMo, Moov Money : tout ton historique au même endroit, codes compris." },
   { icon: "chart", title: "Ce que tu dépenses", text: "Consommation par jour, coût par jour et dépenses du mois, pour savoir combien recharger." },
