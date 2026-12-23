@@ -104,7 +104,10 @@ export default function Landing() {
       .then(({ data }) => setPlans((data as Plan[]) ?? []));
   }, []);
 
-  const card = "w-full sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.84rem)]";
+  const paid = (plans ?? []).filter((p) => p.price_fcfa > 0);
+  const lowest = paid.length ? Math.min(...paid.map((p) => p.price_fcfa)) : 500;
+  // Jusqu'à 4 offres sur une ligne, sans carte isolée en dessous.
+  const card = `w-full sm:w-[calc(50%-0.625rem)] ${plans === null || paid.length >= 4 ? "lg:w-[calc(25%-0.94rem)]" : "lg:w-[calc(33.333%-0.84rem)]"}`;
 
   return (
     <div ref={page} className="min-h-dvh bg-white text-stone-900">
@@ -197,15 +200,15 @@ export default function Landing() {
       {/* Tarifs */}
       <section id="tarifs" className="scroll-mt-20 bg-stone-50 py-28">
         <div className="mx-auto max-w-6xl px-5">
-          <SectionTitle kicker="Tarifs" title="14 jours gratuits, puis dès 1 000 FCFA par mois">
+          <SectionTitle kicker="Tarifs" title={`14 jours gratuits, puis dès ${fcfa(lowest)} par mois`}>
             L'essai ne demande aucun paiement. Ensuite, tu paies chaque mois par Wave, Orange Money ou MTN MoMo, et ton offre est activée en moins de 30 minutes.
           </SectionTitle>
           <div className="reveal mt-6 flex items-center justify-center gap-3">
             {LOGO_METHODS.map((m) => <PaymentLogo key={m} method={m} className="h-11 w-11" />)}
           </div>
           <div className="mt-14 flex flex-wrap justify-center gap-5">
-            {(plans ?? []).filter((p) => p.price_fcfa > 0).map((p, i) => {
-              const featured = i === 1;
+            {paid.map((p) => {
+              const featured = p.code === "famille_pro";
               return (
                 <div
                   key={p.code}
@@ -232,7 +235,7 @@ export default function Landing() {
                 </div>
               );
             })}
-            {plans === null && [0, 1, 2].map((i) => <div key={i} className={`h-96 animate-pulse rounded-3xl bg-stone-200/60 ${card}`} />)}
+            {plans === null && [0, 1, 2, 3].map((i) => <div key={i} className={`h-96 animate-pulse rounded-3xl bg-stone-200/60 ${card}`} />)}
           </div>
         </div>
       </section>

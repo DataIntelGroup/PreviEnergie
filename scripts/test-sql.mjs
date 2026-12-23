@@ -129,11 +129,15 @@ async function main() {
     await db.query("delete from auth.users where email = '0577777777@telephone.previenergie.invalid'");
   });
   await check("anon ne lit pas les profils", () => rejects(() => anon((q) => q("select * from profiles")), /42501|permission/));
+  await check("offre Éco à 500 FCFA pour 2 compteurs, Essentiel à 3 compteurs", async () => {
+    const { rows } = await db.query("select code, price_fcfa, max_meters from plans where code in ('eco', 'essentiel') order by code");
+    assert(JSON.stringify(rows.map((r) => [r.code, r.price_fcfa, r.max_meters])) === '[["eco",500,2],["essentiel",1000,3]]', JSON.stringify(rows));
+  });
   await check("anon lit les offres actives seulement, sans pouvoir les modifier", async () => {
     await db.query("update plans set active = false where code = 'famille_pro'");
     const { rows } = await anon((q) => q("select code from plans order by sort"));
     await db.query("update plans set active = true where code = 'famille_pro'");
-    assert(rows.map((r) => r.code).join() === "gratuit,essentiel,entreprise", rows.map((r) => r.code).join());
+    assert(rows.map((r) => r.code).join() === "gratuit,eco,essentiel,entreprise", rows.map((r) => r.code).join());
     await rejects(() => anon((q) => q("update plans set price_fcfa = 0")), /42501|permission/);
   });
   await check("anon ne lit pas les réglages", () => rejects(() => anon((q) => q("select * from settings")), /42501|permission/));

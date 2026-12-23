@@ -24,9 +24,9 @@ Points clés :
 - Les canaux payants (WhatsApp, SMS) ne sont envoyés qu'aux offres qui les incluent, avec consentement enregistré.
 - Un canal sans secret configuré est simplement ignoré : l'application fonctionne avec seulement les notifications push et l'email.
 
-## Offres (grille du 2026-10-20)
+## Offres (grille du 2026-12-23)
 
-Pas d'offre gratuite permanente : **14 jours d'essai** à l'inscription (réglable, clé `trialDays`), puis Essentiel 1 000, Famille / Pro 2 500 ou Entreprise 5 000 FCFA par mois, sans engagement. L'offre Découverte (300 FCFA) a existé quelques heures puis a été retirée (inactive, migration 0008). Essai terminé sans offre payée : **lecture seule**, imposée en base (`is_active_user` → `has_access`) : historique visible, plus de saisie, de lecture photo ni d'alertes. Le code d'offre `gratuit` désigne l'état « sans offre payée » (essai ou lecture seule). Prix et limites se règlent dans le back-office.
+Pas d'offre gratuite permanente : **14 jours d'essai** à l'inscription (réglable, clé `trialDays`), puis Éco 500 (2 compteurs), Essentiel 1 000 (3 compteurs), Famille / Pro 2 500 (5) ou Entreprise 5 000 FCFA (10) par mois, sans engagement. L'offre Découverte (300 FCFA) a existé quelques heures puis a été retirée (inactive, migration 0008). Essai terminé sans offre payée : **lecture seule**, imposée en base (`is_active_user` → `has_access`) : historique visible, plus de saisie, de lecture photo ni d'alertes. Le code d'offre `gratuit` désigne l'état « sans offre payée » (essai ou lecture seule). Prix et limites se règlent dans le back-office.
 
 ## V1 (2026-10-20)
 

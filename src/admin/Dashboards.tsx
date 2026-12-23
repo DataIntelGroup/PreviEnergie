@@ -44,7 +44,7 @@ export interface Dashboard {
 }
 
 const PLAN_NAMES: Record<string, string> = {
-  gratuit: "Essai ou lecture seule", decouverte: "Découverte", essentiel: "Essentiel", famille_pro: "Famille / Pro", entreprise: "Entreprise",
+  gratuit: "Essai ou lecture seule", decouverte: "Découverte", eco: "Éco", essentiel: "Essentiel", famille_pro: "Famille / Pro", entreprise: "Entreprise",
 };
 
 interface TrialStats {
