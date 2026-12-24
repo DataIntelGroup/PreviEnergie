@@ -6,7 +6,7 @@
 //   { action: "clore", resetId }                 demande classée sans suite
 import { notifyUser } from "../_shared/equipe.ts";
 import { codeHash, newResetCode } from "../_shared/reinitialisation.ts";
-import { adminClient, handler, HttpError, json, readJson, requireUser } from "../_shared/serveur.ts";
+import { adminClient, handler, HttpError, json, readJson, requireAdmin } from "../_shared/serveur.ts";
 
 interface Body {
   action?: "liste" | "valider" | "refuser" | "code" | "clore";
@@ -18,10 +18,8 @@ interface Body {
 const CODE_HOURS = 24;
 
 Deno.serve(handler(async (req) => {
-  const user = await requireUser(req);
+  const user = await requireAdmin(req);
   const db = adminClient();
-  const { data: me } = await db.from("profiles").select("role").eq("id", user.id).maybeSingle();
-  if (me?.role !== "admin") throw new HttpError(403, "Réservé aux administrateurs");
   const b = await readJson<Body>(req);
 
   if (b.action === "liste") {

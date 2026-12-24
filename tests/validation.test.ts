@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   isManualMethod,
   isPhoneEmail,
+  isPushEndpoint,
   isValidPhone,
   isValidReference,
   normalizePhone,
@@ -24,6 +25,26 @@ describe("compte créé avec un numéro", () => {
     expect(isPhoneEmail("0708091011@TELEPHONE.previenergie.invalid")).toBe(true);
     expect(isPhoneEmail("awa@exemple.com")).toBe(false);
     expect(isPhoneEmail(null)).toBe(false);
+  });
+});
+
+describe("abonnement aux notifications", () => {
+  it("n'accepte que les services des navigateurs", () => {
+    for (const ok of [
+      "https://fcm.googleapis.com/fcm/send/abc",
+      "https://updates.push.services.mozilla.com/wpush/v2/abc",
+      "https://web.push.apple.com/abc",
+      "https://wns2-par02p.notify.windows.com/w/?token=abc",
+    ]) expect(isPushEndpoint(ok)).toBe(true);
+    for (const ko of [
+      "https://exemple.com/abc",
+      "http://fcm.googleapis.com/abc",
+      "https://fcm.googleapis.com@exemple.com/abc",
+      "https://fcm.googleapis.com.exemple.com/abc",
+      "https://exemplegoogle.com/abc",
+      "https://127.0.0.1/abc",
+      "pas une adresse",
+    ]) expect(isPushEndpoint(ko)).toBe(false);
   });
 });
 

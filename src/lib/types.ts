@@ -110,6 +110,8 @@ export interface ShareRow {
   alerts: boolean;
   status: "pending" | "accepted";
   created_at: string;
+  /** Code à transmettre à l'invité, visible du propriétaire seul, tant que l'invitation attend. */
+  code?: string;
 }
 
 /** Facture postpayée (BF-14). */

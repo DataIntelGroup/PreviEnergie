@@ -6,7 +6,7 @@ import { appLink, configuredChannels, send } from "./canaux.ts";
 
 export async function notifyAdmins(db: SupabaseClient, title: string, body: string, path: string, tag: string): Promise<void> {
   try {
-    const { data: admins } = await db.from("profiles").select("id, email, phone").eq("role", "admin");
+    const { data: admins } = await db.from("profiles").select("id, email, phone").eq("role", "admin").eq("suspended", false);
     if (!admins?.length) return;
     const { data: subs } = await db.from("push_subscriptions").select("id, user_id, endpoint, p256dh, auth").in("user_id", admins.map((a) => a.id));
     const channels = configuredChannels();

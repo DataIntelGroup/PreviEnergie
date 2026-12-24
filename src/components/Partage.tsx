@@ -9,6 +9,9 @@ import type { Meter, ShareRow } from "@/lib/types";
 import { Icon } from "./icons";
 import { Button, Card, Field, Input, Notice, Select, Toggle, useToast } from "./ui";
 
+/** ABCDE-12345 : plus facile à relire et à dicter. */
+const showCode = (code: string) => `${code.slice(0, 5)}-${code.slice(5)}`;
+
 const ROLE_LABEL = { lecteur: "Voit tout", contributeur: "Voit et ajoute des relevés" } as const;
 
 /** Bandeau des invitations reçues, affiché sur l'accueil et sur les compteurs. */
@@ -16,11 +19,16 @@ export function Invitations() {
   const { invitations, refreshMeters, selectMeter } = useData();
   const toast = useToast();
   const [busy, setBusy] = useState<string | null>(null);
+  const [codes, setCodes] = useState<Record<string, string>>({});
   if (invitations.length === 0) return null;
 
   async function answer(s: ShareRow, accept: boolean) {
+    const code = (codes[s.id] ?? "").trim();
+    if (accept && !code) return toast("Entre le code reçu de la personne qui t'invite", "error");
     setBusy(s.id);
-    const { error } = await supabase.rpc(accept ? "accept_share" : "remove_share", { p_share: s.id });
+    const { error } = accept
+      ? await supabase.rpc("accept_share", { p_share: s.id, p_code: code })
+      : await supabase.rpc("remove_share", { p_share: s.id });
     setBusy(null);
     if (error) return toast(errorMessage(error), "error");
     await refreshMeters();
@@ -35,10 +43,20 @@ export function Invitations() {
           <div className="flex items-center gap-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-500"><Icon name="users" className="h-5 w-5" /></span>
             <p className="text-sm">
-              <strong>{s.owner_name || "Un proche"}</strong> te partage un compteur ({ROLE_LABEL[s.role].toLowerCase()}).
+              <strong>{s.owner_name || "Un proche"}</strong> te partage un compteur ({ROLE_LABEL[s.role].toLowerCase()}). Entre le code que cette personne t'a envoyé.
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <input
+              aria-label="Code d'invitation"
+              placeholder="Code"
+              autoComplete="off"
+              autoCapitalize="characters"
+              maxLength={14}
+              value={codes[s.id] ?? ""}
+              onChange={(e) => setCodes((c) => ({ ...c, [s.id]: e.target.value.toUpperCase() }))}
+              className="w-36 rounded-xl bg-white/10 px-3 py-2 text-sm font-semibold tracking-wider text-white ring-1 ring-white/20 placeholder:font-normal placeholder:tracking-normal placeholder:text-stone-400"
+            />
             <button disabled={busy === s.id} onClick={() => void answer(s, false)} className="rounded-xl px-4 py-2 text-sm font-semibold text-stone-300 hover:bg-white/10">Refuser</button>
             <button disabled={busy === s.id} onClick={() => void answer(s, true)} className="rounded-xl bg-white px-4 py-2 text-sm font-bold text-stone-900">Accepter</button>
           </div>
@@ -58,7 +76,8 @@ export function ShareManager({ meter }: { meter: Meter }) {
   const [busy, setBusy] = useState(false);
   const list = shares.filter((s) => s.meter_id === meter.id);
   const appUrl = `${window.location.origin}${R.connexion}`;
-  const message = `Je te partage le suivi de mon compteur « ${meter.name} » sur PréviÉnergie. Crée ton compte avec ton email ici : ${appUrl}`;
+  const message = (s: ShareRow) =>
+    `Je te partage le suivi de mon compteur « ${meter.name} » sur PréviÉnergie. Crée ton compte avec l'email ${s.email} ici : ${appUrl}\nPuis accepte l'invitation avec ce code : ${showCode(s.code ?? "")}`;
 
   async function invite(e: FormEvent) {
     e.preventDefault();
@@ -70,7 +89,7 @@ export function ShareManager({ meter }: { meter: Meter }) {
     if (error) return setError(errorMessage(error));
     setEmail("");
     await refreshShares();
-    toast("Invitation créée");
+    toast("Invitation créée : envoie maintenant le code à ton proche");
   }
 
   async function changeRole(s: ShareRow, r: "lecteur" | "contributeur") {
@@ -89,7 +108,7 @@ export function ShareManager({ meter }: { meter: Meter }) {
   return (
     <div className="space-y-5">
       <p className="text-sm text-stone-600">
-        Un proche (famille à l'étranger, colocataire) suit ce compteur depuis son propre compte et reçoit les alertes. Il doit se connecter avec l'email que tu indiques.
+        Un proche (famille à l'étranger, colocataire) suit ce compteur depuis son propre compte et reçoit les alertes. Il se connecte avec l'email que tu indiques, puis entre le code que tu lui envoies.
       </p>
       <form onSubmit={invite} className="space-y-3" noValidate>
         <Field label="Email de la personne">
@@ -131,20 +150,25 @@ export function ShareManager({ meter }: { meter: Meter }) {
                   </select>
                   <button onClick={() => void remove(s)} className="rounded-lg px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50">Retirer</button>
                 </div>
+                {s.status === "pending" && s.code && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-stone-50 px-3 py-2">
+                    <p className="text-sm text-stone-600">Code : <strong className="tracking-wider text-stone-900">{showCode(s.code)}</strong></p>
+                    <a
+                      href={`https://wa.me/?text=${encodeURIComponent(message(s))}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-bold text-white hover:bg-emerald-700"
+                    >
+                      <Icon name="message" className="h-4 w-4" /> Envoyer par WhatsApp
+                    </a>
+                  </div>
+                )}
               </li>
             ))}
           </ul>
         </div>
       )}
 
-      <a
-        href={`https://wa.me/?text=${encodeURIComponent(message)}`}
-        target="_blank"
-        rel="noreferrer"
-        className="flex items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white hover:bg-emerald-700"
-      >
-        <Icon name="message" className="h-4 w-4" /> Prévenir par WhatsApp
-      </a>
     </div>
   );
 }

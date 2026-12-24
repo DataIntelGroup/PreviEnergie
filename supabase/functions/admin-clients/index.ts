@@ -10,7 +10,7 @@ import { loadSettings } from "../_shared/donnees.ts";
 import { inSegment, MESSAGE_LIMITS, MESSAGE_LINKS, type MessageLink, personalize, type Segment, SEGMENTS } from "../_shared/segments.ts";
 import { inQuietHours, localParts } from "../_shared/temps.ts";
 import { normalizePhone } from "../_shared/validation.ts";
-import { adminClient, handler, HttpError, json, readJson, requireUser } from "../_shared/serveur.ts";
+import { adminClient, handler, HttpError, json, readJson, requireAdmin } from "../_shared/serveur.ts";
 
 type Channel = "push" | "email";
 type Target = { userId: string } | { segment: Segment };
@@ -97,9 +97,7 @@ async function eachLimited<T>(items: T[], fn: (x: T) => Promise<void>) {
 }
 
 Deno.serve(handler(async (req) => {
-  const user = await requireUser(req);
-  const { data: me } = await db.from("profiles").select("role").eq("id", user.id).maybeSingle();
-  if (me?.role !== "admin") throw new HttpError(403, "Réservé aux administrateurs");
+  const user = await requireAdmin(req);
 
   const b = await readJson<Body>(req);
   const now = new Date();

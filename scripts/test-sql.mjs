@@ -125,7 +125,7 @@ async function main() {
   });
   await check("compte créé avec un numéro déjà pris : refusé", async () => {
     await db.query("insert into auth.users (email, raw_user_meta_data) values ('0577777777@telephone.previenergie.invalid', '{\"phone\":\"0577777777\"}')");
-    await rejects(() => db.query("insert into auth.users (email, raw_user_meta_data) values ('x0577777777@telephone.previenergie.invalid', '{\"phone\":\"0577777777\"}')"), /unique|duplicate/);
+    await rejects(() => db.query("insert into auth.users (email, raw_user_meta_data) values ('x0577777777@telephone.previenergie.invalid', '{\"phone\":\"0577777777\"}')"), /unique|duplicate|invalide/);
     await db.query("delete from auth.users where email = '0577777777@telephone.previenergie.invalid'");
   });
   await check("anon ne lit pas les profils", () => rejects(() => anon((q) => q("select * from profiles")), /42501|permission/));
@@ -400,6 +400,7 @@ async function main() {
   const shared = (await user(OWNER, (q) => q("insert into meters (name) values ('Maison des parents') returning id"))).rows[0].id;
   await user(OWNER, (q) => q("insert into readings (meter_id, value) values ($1, 50)", [shared]));
   let shareId;
+  const shareCode = async () => (await db.query("select code from meter_share_codes where share_id = $1", [shareId])).rows[0].code;
 
   await check("seul le propriétaire partage son compteur", async () => {
     await rejects(() => user(OTHER, (q) => q("select share_meter($1, 'diaspora@previenergie.test')", [shared])), /propriétaire/);
@@ -416,10 +417,23 @@ async function main() {
     const other = await user(OTHER, (q) => q("select id from meter_shares"));
     assert(other.rows.length === 0, "un tiers voit l'invitation");
   });
-  await check("un tiers ne peut pas accepter l'invitation d'un autre", () =>
-    rejects(() => user(OTHER, (q) => q("select accept_share($1)", [shareId])), /introuvable/));
+  await check("un tiers ne peut pas accepter l'invitation d'un autre, même avec le code", async () => {
+    const code = await shareCode();
+    await rejects(() => user(OTHER, (q) => q("select accept_share($1, $2)", [shareId, code])), /introuvable/);
+  });
+  await check("l'email ne suffit pas : l'invité ne voit pas le code et doit le recevoir", async () => {
+    const seen = await user(GUEST, (q) => q("select * from meter_share_codes"));
+    assert(seen.rows.length === 0, "l'invité lit le code");
+    assert((await user(SUPPORT, (q) => q("select * from meter_share_codes"))).rows.length === 0, "l'équipe lit le code");
+    const mine = await user(OWNER, (q) => q("select code from meter_share_codes where share_id = $1", [shareId]));
+    assert(/^[0-9A-F]{10}$/.test(mine.rows[0]?.code ?? ""), "le propriétaire ne voit pas le code");
+    for (const bad of ["", null, "0000000000"]) await rejects(() => user(GUEST, (q) => q("select accept_share($1, $2)", [shareId, bad])), /introuvable/);
+    await rejects(() => user(GUEST, (q) => q("select accept_share($1)", [shareId])), /42883|does not exist/);
+  });
   await check("une fois acceptée, le lecteur voit compteur et relevés, sans pouvoir saisir", async () => {
-    await user(GUEST, (q) => q("select accept_share($1)", [shareId]));
+    const code = await shareCode();
+    await user(GUEST, (q) => q("select accept_share($1, $2)", [shareId, `${code.slice(0, 5).toLowerCase()}-${code.slice(5)}`]));
+    assert((await db.query("select 1 from meter_share_codes")).rows.length === 0, "le code reste après acceptation");
     const m = await user(GUEST, (q) => q("select id from meters"));
     assert(m.rows.some((r) => r.id === shared));
     const r = await user(GUEST, (q) => q("select value from readings where meter_id = $1", [shared]));
@@ -509,7 +523,7 @@ async function main() {
 
   console.log("\nNotifications push");
   await check("un appareil passe au dernier compte abonné", async () => {
-    const ep = "https://push.example/abc";
+    const ep = "https://fcm.googleapis.com/fcm/send/abc";
     await user(A, (q) => q("select register_push($1, 'k', 'a', 'ua')", [ep]));
     await user(SUPPORT, (q) => q("select register_push($1, 'k2', 'a2', 'ua')", [ep]));
     const { rows } = await db.query("select user_id, p256dh from push_subscriptions where endpoint = $1", [ep]);
@@ -519,6 +533,32 @@ async function main() {
   });
   await check("anon ne s'abonne pas", () =>
     rejects(() => anon((q) => q("select register_push('https://x', 'k', 'a', 'ua')")), /42501|permission/));
+  await check("abonnement push : navigateurs seulement, jamais une adresse libre", async () => {
+    for (const bad of ["https://exemple.com/x", "https://fcm.googleapis.com@exemple.com/x", "https://fcm.googleapis.com.exemple.com/x", "http://fcm.googleapis.com/x", "https://169.254.169.254/x", "https://exemplegoogle.com/x"])
+      await rejects(() => user(A, (q) => q("select register_push($1, 'k', 'a', 'ua')", [bad])), /22023|invalide/);
+    for (const good of ["https://updates.push.services.mozilla.com/wpush/v2/x", "https://web.push.apple.com/x", "https://wns2-par02p.notify.windows.com/w/?token=x"])
+      await user(A, (q) => q("select register_push($1, 'k', 'a', 'ua')", [good]));
+    await rejects(() => user(A, (q) => q("insert into push_subscriptions (endpoint, p256dh, auth) values ('https://exemple.com/y', 'k', 'a')")), /42501|permission/);
+  });
+  await check("un membre de l'équipe suspendu perd ses droits ; un admin ne se suspend pas lui-même", async () => {
+    await db.query("update profiles set suspended = true where id = $1", [SUPPORT]);
+    assert((await user(SUPPORT, (q) => q("select is_staff() s"))).rows[0].s === false);
+    await rejects(() => user(SUPPORT, (q) => q("select admin_users()")), /42501|équipe/);
+    await db.query("update profiles set suspended = false where id = $1", [SUPPORT]);
+    assert((await user(SUPPORT, (q) => q("select is_staff() s"))).rows[0].s === true);
+    await rejects(() => user(ADMIN, (q) => q("select admin_update_user($1, p_suspended => true)", [ADMIN])), /propre compte/);
+  });
+  await check("compte par numéro : le numéro vient de l'adresse interne, pas des données envoyées", async () => {
+    const { rows } = await db.query("insert into auth.users (email, raw_user_meta_data) values ('0544444444@telephone.previenergie.invalid', '{\"phone\":\"0533333333\"}') returning id");
+    const p = (await db.query("select phone from profiles where id = $1", [rows[0].id])).rows[0];
+    assert(p.phone === "0544444444", p.phone);
+    await db.query("delete from auth.users where id = $1", [rows[0].id]);
+    await rejects(() => db.query("insert into auth.users (email) values ('nimporte@telephone.previenergie.invalid')"), /22023|invalide/);
+  });
+  await check("un anonyme n'a aucun droit sur les tables privées", async () => {
+    for (const t of ["profiles", "meters", "readings", "recharges", "bills", "meter_shares", "meter_share_codes", "payments", "password_resets", "login_attempts"])
+      await rejects(() => anon((q) => q(`select 1 from ${t}`)), /42501|permission/);
+  });
 
   console.log("\nPhotos et suppression de compte");
   await check("photos : chacun dans son dossier", async () => {

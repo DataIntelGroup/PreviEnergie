@@ -5,6 +5,7 @@
 import webpush from "npm:web-push@3.6.7";
 import type { Channel } from "./reglages.ts";
 import { env } from "./serveur.ts";
+import { isPushEndpoint } from "./validation.ts";
 
 export interface Recipient {
   email: string | null;
@@ -72,6 +73,11 @@ async function sendPush(to: Recipient, msg: Message): Promise<SendResult> {
   let delivered = 0;
   let lastError = "";
   for (const sub of to.push) {
+    if (!isPushEndpoint(sub.endpoint)) {
+      gone.push(sub.id);
+      lastError = "abonnement invalide";
+      continue;
+    }
     try {
       await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, payload, {
         TTL: 6 * 3600,

@@ -69,12 +69,17 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
 
   const refreshShares = useCallback(async () => {
-    const { data, error } = await supabase.from("meter_shares").select("*").order("created_at");
+    const [{ data, error }, codes] = await Promise.all([
+      supabase.from("meter_shares").select("*").order("created_at"),
+      supabase.from("meter_share_codes").select("share_id, code"),
+    ]);
     if (error) throw error;
+    const codeOf = new Map((codes.data ?? []).map((c) => [c.share_id as string, c.code as string]));
     // Comme pour les compteurs : l'équipe lit tous les partages, on ne garde que les miens.
     const me = profile?.id;
     const email = profile?.email?.toLowerCase();
-    setShares((data as ShareRow[]).filter((s) => s.owner_id === me || s.member_id === me || (s.status === "pending" && s.email === email)));
+    setShares((data as ShareRow[]).filter((s) => s.owner_id === me || s.member_id === me || (s.status === "pending" && s.email === email))
+      .map((s) => ({ ...s, code: codeOf.get(s.id) })));
   }, [profile?.id, profile?.email]);
 
   const refreshMeters = useCallback(async () => {

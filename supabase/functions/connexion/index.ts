@@ -16,9 +16,18 @@ Deno.serve(handler(async (req) => {
   if (!isValidPhone(p) || !password) throw new HttpError(400, WRONG);
 
   const db = adminClient();
-  const { count } = await db.from("login_attempts").select("id", { count: "exact", head: true })
+  // L'essai est enregistré avant d'être compté : des requêtes envoyées en même
+  // temps se voient entre elles et ne dépassent pas la limite.
+  const { data: attempt, error: attemptError } = await db.from("login_attempts").insert({ phone: p, success: false }).select("id").single();
+  if (attemptError) throw attemptError;
+  const { count, error: countError } = await db.from("login_attempts").select("id", { count: "exact", head: true })
     .eq("phone", p).eq("success", false).gte("created_at", new Date(Date.now() - WINDOW_MS).toISOString());
-  if ((count ?? 0) >= MAX_FAILURES) throw new HttpError(429, "Trop d'essais : réessaie dans 15 minutes, ou connecte-toi avec ton email.");
+  if (countError || count === null) throw countError ?? new Error("compte des essais indisponible");
+  if (count > MAX_FAILURES) {
+    // Un essai refusé ne prolonge pas le blocage.
+    await db.from("login_attempts").delete().eq("id", attempt.id);
+    throw new HttpError(429, "Trop d'essais : réessaie dans 15 minutes, ou connecte-toi avec ton email.");
+  }
 
   // L'email de connexion est celui du compte Supabase (adresse interne pour
   // un compte créé avec le numéro), pas celui du profil, vide dans ce cas.
@@ -32,7 +41,7 @@ Deno.serve(handler(async (req) => {
     if (!error && data.session) session = data.session;
   }
 
-  await db.from("login_attempts").insert({ phone: p, success: !!session });
+  if (session) await db.from("login_attempts").update({ success: true }).eq("id", attempt.id);
   // Ménage : on ne garde qu'une journée de tentatives.
   await db.from("login_attempts").delete().lt("created_at", new Date(Date.now() - 86_400_000).toISOString());
   if (!session) throw new HttpError(401, WRONG);

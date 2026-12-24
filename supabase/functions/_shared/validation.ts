@@ -38,6 +38,21 @@ export function isPhoneEmail(email: string | null | undefined): boolean {
 /** Longueur minimale d'un mot de passe (même réglage côté Supabase : npm run deploy -- auth). */
 export const PASSWORD_MIN = 8;
 
+/** Services de notification des navigateurs (même liste que register_push en base). */
+const PUSH_HOSTS = ["googleapis.com", "google.com", "push.services.mozilla.com", "push.apple.com", "notify.windows.com"];
+
+/** Adresse d'abonnement d'un vrai navigateur : le serveur n'appelle jamais une adresse libre. */
+export function isPushEndpoint(raw: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== "https:" || url.port || url.username || url.password) return false;
+  return PUSH_HOSTS.some((h) => url.hostname === h || url.hostname.endsWith(`.${h}`));
+}
+
 export const PAYMENT_METHODS = ["wave", "orange_money", "mtn_momo", "moov_money", "carte", "especes", "autre"] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 

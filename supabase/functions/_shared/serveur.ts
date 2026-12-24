@@ -73,6 +73,14 @@ export async function requireUser(req: Request): Promise<User> {
   return data.user;
 }
 
+/** Administrateur non suspendu, sinon 403. */
+export async function requireAdmin(req: Request): Promise<User> {
+  const user = await requireUser(req);
+  const { data: me } = await adminClient().from("profiles").select("role, suspended").eq("id", user.id).maybeSingle();
+  if (me?.role !== "admin" || me.suspended) throw new HttpError(403, "Réservé aux administrateurs");
+  return user;
+}
+
 export async function readJson<T>(req: Request): Promise<T> {
   try {
     return (await req.json()) as T;
